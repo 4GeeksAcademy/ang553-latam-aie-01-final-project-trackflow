@@ -1,8 +1,9 @@
 "use client";
 
+import controls from "@/components/layout/PilotControls.module.css";
 import { FormEvent, useState } from "react";
 import { AuthGuard } from "@/components/layout/AuthGuard";
-import { BackofficeHeader } from "@/components/layout/BackofficeHeader";
+import { PilotShell } from "@/components/layout/PilotShell";
 import { useAuth } from "@/lib/AuthContext";
 import { askKnowledgeBase, KnowledgeApiError } from "@/lib/ragApi";
 import type { KnowledgeQueryResponse } from "@/types/rag";
@@ -45,17 +46,16 @@ export default function KnowledgeBasePage() {
 
   return (
     <AuthGuard>
-      <div className="min-h-screen">
-        <BackofficeHeader />
-        <main className="mx-auto max-w-4xl px-6 py-10">
-          <header className="mb-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-cyan-300">
+      <PilotShell>
+        <div className="mx-auto min-w-0 max-w-4xl">
+          <header className="mb-6">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--tf-pilot-accent)]">
               TrackFlow Internal
             </p>
-            <h1 className="mt-2 text-3xl font-bold text-white">
+            <h1 className="mt-2 text-3xl font-bold text-[var(--tf-pilot-navy)]">
               Base de conocimiento
             </h1>
-            <p className="mt-3 text-sm text-slate-400">
+            <p className="mt-3 text-sm text-[var(--tf-pilot-muted)]">
               Consulta políticas de entregas, devoluciones, transportistas y
               almacenamiento. Las respuestas se limitan al corpus aprobado.
             </p>
@@ -64,87 +64,87 @@ export default function KnowledgeBasePage() {
           {!isAuthorized ? (
             <section
               role="alert"
-              className="rounded-2xl border border-rose-400/30 bg-rose-950/30 p-5 text-sm text-rose-200"
+              className="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800"
             >
               Tu rol no tiene acceso a la base de conocimiento.
             </section>
           ) : (
             <>
-          <form
-            onSubmit={submit}
-            className="rounded-2xl border border-white/10 bg-slate-900/70 p-6"
-          >
-            <label
-              htmlFor="knowledge-question"
-              className="block text-sm font-medium text-slate-200"
-            >
-              Pregunta
-            </label>
-            <textarea
-              id="knowledge-question"
-              value={question}
-              onChange={(event) => setQuestion(event.target.value)}
-              rows={5}
-              maxLength={2000}
-              disabled={isSubmitting}
-              className="mt-2 w-full resize-y rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-white outline-none focus:border-cyan-400 disabled:opacity-60"
-              placeholder="Ej.: ¿Se garantiza el SLA durante Black Friday en España?"
-            />
-            <div className="mt-4 flex items-center justify-between gap-4">
-              <span className="text-xs text-slate-500">
-                {question.length}/2000
-              </span>
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="rounded-lg bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-60"
+              <form
+                onSubmit={submit}
+                className="rounded-xl border border-[var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] shadow-[var(--tf-pilot-shadow)] p-6"
               >
-                {isSubmitting ? "Consultando…" : "Consultar"}
-              </button>
-            </div>
-          </form>
-
-          {error && (
-            <section
-              role="alert"
-              className="mt-6 rounded-2xl border border-rose-400/30 bg-rose-950/30 p-5 text-sm text-rose-200"
-            >
-              {error}
-            </section>
-          )}
-
-          {result && (
-            <section
-              aria-live="polite"
-              className="mt-6 rounded-2xl border border-white/10 bg-slate-900/70 p-6"
-            >
-              <h2 className="text-lg font-semibold text-white">Respuesta</h2>
-              <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-slate-200">
-                {result.answer}
-              </p>
-              {result.sources.length > 0 && (
-                <div className="mt-5 border-t border-white/10 pt-4">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Fuentes
-                  </h3>
-                  <ul className="mt-2 space-y-1 text-sm text-cyan-200">
-                    {result.sources.map((source) => (
-                      <li key={`${source.source_document}:${source.section}`}>
-                        {source.source_document} · {source.section}
-                        {source.retrieval_kind === "complementary"
-                          ? " · contexto complementario"
-                          : " · recuperación primaria"}
-                      </li>
-                    ))}
-                  </ul>
+                <label
+                  htmlFor="knowledge-question"
+                  className="block text-sm font-medium text-[var(--tf-pilot-ink)]"
+                >
+                  Pregunta
+                </label>
+                <textarea
+                  id="knowledge-question"
+                  value={question}
+                  onChange={(event) => setQuestion(event.target.value)}
+                  rows={4}
+                  maxLength={2000}
+                  disabled={isSubmitting}
+                  className={`mt-2 ${controls.field} resize-y`}
+                  placeholder="Ej.: ¿Se garantiza el SLA durante Black Friday en España?"
+                />
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-sm font-medium tabular-nums text-[var(--tf-pilot-muted)]">
+                    {question.length} / 2000 caracteres
+                  </span>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className={controls.primary}
+                  >
+                    {isSubmitting ? "Consultando…" : "Consultar"}
+                  </button>
                 </div>
+              </form>
+
+              {error && (
+                <section
+                  role="alert"
+                  className="mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800"
+                >
+                  {error}
+                </section>
               )}
-            </section>
-          )}
+
+              {result && (
+                <section
+                  aria-live="polite"
+                  className="mt-6 rounded-xl border border-[var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] shadow-[var(--tf-pilot-shadow)] p-6"
+                >
+                  <h2 className="text-lg font-semibold text-[var(--tf-pilot-navy)]">Respuesta</h2>
+                  <p className="mt-3 whitespace-pre-wrap [overflow-wrap:anywhere] text-sm leading-7 text-[var(--tf-pilot-ink)]">
+                    {result.answer}
+                  </p>
+                  {result.sources.length > 0 && (
+                    <div className="mt-5 border-t border-[var(--tf-pilot-line)] pt-4">
+                      <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--tf-pilot-muted)]">
+                        Fuentes
+                      </h3>
+                      <ul className="mt-2 divide-y divide-[var(--tf-pilot-line)] rounded-lg bg-[var(--tf-pilot-subtle)] px-3 text-sm text-[var(--tf-pilot-ink)]">
+                        {result.sources.map((source) => (
+                          <li className="break-words py-2" key={`${source.source_document}:${source.section}`}>
+                            {source.source_document} · {source.section}
+                            {source.retrieval_kind === "complementary"
+                              ? " · contexto complementario"
+                              : " · recuperación primaria"}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </section>
+              )}
             </>
           )}
-        </main>
-      </div>
+        </div>
+      </PilotShell>
     </AuthGuard>
   );
 }

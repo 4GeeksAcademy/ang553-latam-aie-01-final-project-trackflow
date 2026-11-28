@@ -10,14 +10,16 @@
  *
  * @remarks
  * - Requires authentication via ``<AuthGuard />``.
- * - Uses the existing ``<BackofficeHeader />`` for consistent layout.
+ * - Uses the existing visual pilot shell for consistent layout.
  * - State management via ``useApiResource`` (loading / error / success).
  */
 
 "use client";
 
+import controls from "@/components/layout/PilotControls.module.css";
+import { formatPeriodTimestamp } from "./formatPeriodTimestamp";
 import { AuthGuard } from "@/components/layout/AuthGuard";
-import { BackofficeHeader } from "@/components/layout/BackofficeHeader";
+import { PilotShell } from "@/components/layout/PilotShell";
 import { useApiResource } from "@/hooks/useApiResource";
 import { getTelemetryReport } from "@/lib/telemetryReportApi";
 import type {
@@ -38,11 +40,11 @@ function SummaryCard({
   value: string;
 }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-slate-900/70 p-4">
-      <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+    <div className="rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] p-4 shadow-[var(--tf-pilot-shadow)]">
+      <p className="text-xs font-medium uppercase tracking-wider text-[color:var(--tf-pilot-muted)]">
         {label}
       </p>
-      <p className="mt-2 text-2xl font-bold text-white">{value}</p>
+      <p className="mt-2 text-2xl font-bold tracking-tight tabular-nums sm:text-3xl text-[color:var(--tf-pilot-navy)]">{value}</p>
     </div>
   );
 }
@@ -62,20 +64,20 @@ function DataTable({
 }) {
   if (rows.length === 0) {
     return (
-      <p className="text-sm italic text-slate-500">
+      <p className="text-sm italic text-[color:var(--tf-pilot-muted)]">
         No data available for this metric.
       </p>
     );
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm">
+    <div className="min-w-0 max-w-full overflow-x-auto">
+      <table className="w-full min-w-max text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-white/10 text-xs font-semibold uppercase tracking-wider text-slate-400">
+          <tr className="border-b border-[color:var(--tf-pilot-line)] text-xs font-semibold tracking-wide text-[color:var(--tf-pilot-muted)]">
             {columns.map((col) => (
-              <th key={col.key} scope="col" className="px-3 py-2">
+              <th key={col.key} scope="col" className="px-3 py-2.5">
                 {col.label}
               </th>
             ))}
@@ -85,10 +87,10 @@ function DataTable({
           {rows.map((row) => (
             <tr
               key={String(row[rowKey])}
-              className="border-b border-white/5 text-slate-200 last:border-0"
+              className="border-b border-[color:var(--tf-pilot-line)] text-[color:var(--tf-pilot-ink)] last:border-0"
             >
               {columns.map((col) => (
-                <td key={col.key} className="px-3 py-2 whitespace-nowrap">
+                <td key={col.key} className="px-3 py-2.5 whitespace-nowrap">
                   {formatCell(row[col.key])}
                 </td>
               ))}
@@ -116,8 +118,8 @@ function MetricSection({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-5 shadow-[0_10px_40px_rgba(15,23,42,0.35)]">
-      <h3 className="mb-4 text-lg font-semibold text-white">{title}</h3>
+    <section className="rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] p-5 shadow-[var(--tf-pilot-shadow)]">
+      <h3 className="mb-4 text-lg font-semibold text-[color:var(--tf-pilot-navy)]">{title}</h3>
       {children}
     </section>
   );
@@ -132,36 +134,36 @@ function AuthFailureRateTable({
 }) {
   if (records.length === 0) {
     return (
-      <p className="text-sm italic text-slate-500">
+      <p className="text-sm italic text-[color:var(--tf-pilot-muted)]">
         No authentication data for this period.
       </p>
     );
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm">
+    <div className="min-w-0 max-w-full overflow-x-auto">
+      <table className="w-full min-w-max text-left text-sm">
         <caption className="sr-only">Auth failure rate by day</caption>
         <thead>
-          <tr className="border-b border-white/10 text-xs font-semibold uppercase tracking-wider text-slate-400">
-            <th scope="col" className="px-3 py-2">Day</th>
-            <th scope="col" className="px-3 py-2">Failed</th>
-            <th scope="col" className="px-3 py-2">Succeeded</th>
-            <th scope="col" className="px-3 py-2">Total</th>
-            <th scope="col" className="px-3 py-2">Failure Rate</th>
+          <tr className="border-b border-[color:var(--tf-pilot-line)] text-xs font-semibold tracking-wide text-[color:var(--tf-pilot-muted)]">
+            <th scope="col" className="px-3 py-2.5">Day</th>
+            <th scope="col" className="px-3 py-2.5">Failed</th>
+            <th scope="col" className="px-3 py-2.5">Succeeded</th>
+            <th scope="col" className="px-3 py-2.5">Total</th>
+            <th scope="col" className="px-3 py-2.5">Failure Rate</th>
           </tr>
         </thead>
         <tbody>
           {records.map((rec) => (
             <tr
               key={rec.day}
-              className="border-b border-white/5 text-slate-200 last:border-0"
+              className="border-b border-[color:var(--tf-pilot-line)] text-[color:var(--tf-pilot-ink)] last:border-0"
             >
-              <td className="px-3 py-2 whitespace-nowrap">{rec.day}</td>
-              <td className="px-3 py-2">{rec.failed}</td>
-              <td className="px-3 py-2">{rec.succeeded}</td>
-              <td className="px-3 py-2">{rec.total}</td>
-              <td className="px-3 py-2 font-medium tabular-nums">
+              <td className="whitespace-nowrap px-3 py-2.5 tabular-nums">{rec.day}</td>
+              <td className="px-3 py-2.5">{rec.failed}</td>
+              <td className="px-3 py-2.5">{rec.succeeded}</td>
+              <td className="px-3 py-2.5">{rec.total}</td>
+              <td className="px-3 py-2.5 font-medium tabular-nums">
                 {(rec.failure_rate * 100).toFixed(1)}%
               </td>
             </tr>
@@ -199,27 +201,27 @@ function LoadingSkeleton() {
         {Array.from({ length: 4 }).map((_, i) => (
           <div
             key={i}
-            className="animate-pulse rounded-xl border border-white/10 bg-slate-900/70 p-4"
+            className="animate-pulse rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] p-4 shadow-[var(--tf-pilot-shadow)]"
           >
-            <div className="mb-2 h-3 w-20 rounded bg-slate-700" />
-            <div className="h-8 w-16 rounded bg-slate-700" />
+            <div className="mb-2 h-3 w-20 rounded bg-slate-200" />
+            <div className="h-8 w-16 rounded bg-slate-200" />
           </div>
         ))}
       </div>
       {Array.from({ length: 4 }).map((_, i) => (
         <div
           key={i}
-          className="animate-pulse rounded-2xl border border-white/10 bg-slate-900/70 p-5"
+          className="animate-pulse rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] p-5 shadow-[var(--tf-pilot-shadow)]"
         >
-          <div className="mb-4 h-5 w-48 rounded bg-slate-700" />
+          <div className="mb-4 h-5 w-48 rounded bg-slate-200" />
           <div className="space-y-2">
-            <div className="h-4 w-full rounded bg-slate-700" />
-            <div className="h-4 w-3/4 rounded bg-slate-700" />
-            <div className="h-4 w-1/2 rounded bg-slate-700" />
+            <div className="h-4 w-full rounded bg-slate-200" />
+            <div className="h-4 w-3/4 rounded bg-slate-200" />
+            <div className="h-4 w-1/2 rounded bg-slate-200" />
           </div>
         </div>
       ))}
-      <p className="text-xs text-slate-500">Loading telemetry report…</p>
+      <p className="text-xs text-[color:var(--tf-pilot-muted)]">Loading telemetry report…</p>
     </div>
   );
 }
@@ -235,18 +237,18 @@ function ErrorDisplay({
 }) {
   return (
     <div
-      className="rounded-2xl border border-rose-400/20 bg-rose-950/40 p-6 text-center"
+      className="rounded-2xl border border-rose-400/20 bg-rose-50 p-6 text-center"
       role="alert"
     >
-      <p className="text-sm font-medium text-rose-200">
+      <p className="text-sm font-medium text-rose-800">
         Failed to load telemetry report
       </p>
-      <p className="mt-2 text-sm text-slate-400">{message}</p>
+      <p className="mt-2 text-sm text-[color:var(--tf-pilot-muted)]">{message}</p>
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="mt-4 inline-flex items-center rounded-lg border border-white/10 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-200 transition-colors hover:bg-slate-700"
+          className={`${controls.secondary} mt-4`}
         >
           Retry
         </button>
@@ -259,11 +261,11 @@ function ErrorDisplay({
 
 function EmptyState() {
   return (
-    <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-10 text-center">
-      <p className="text-lg font-medium text-slate-300">
+    <div className="rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] p-10 text-center">
+      <p className="text-lg font-medium text-[color:var(--tf-pilot-muted)]">
         No telemetry data for this period
       </p>
-      <p className="mt-2 text-sm text-slate-500">
+      <p className="mt-2 text-sm text-[color:var(--tf-pilot-muted)]">
         The default 7-day window returned no events. Check that the telemetry
         pipeline has ingested events for the current period.
       </p>
@@ -308,118 +310,129 @@ export default function TelemetryDashboard() {
 
   return (
     <AuthGuard>
-      <div className="min-h-screen">
-        <BackofficeHeader />
-        <main className="mx-auto max-w-7xl px-6 py-10">
-          {/* Header */}
-          <header className="mb-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-cyan-300">
-              TrackFlow Internal
-            </p>
-            <h2 className="mt-2 text-2xl font-bold text-white">
-              Telemetry Report
-            </h2>
-            <p className="mt-1 text-sm text-slate-400">
-              Operational visibility for the last reported period.
-            </p>
-          </header>
+      <PilotShell>
+        {/* Header */}
+        <header className="mb-6">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--tf-pilot-accent)]">
+            TrackFlow Internal
+          </p>
+          <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl text-[color:var(--tf-pilot-navy)]">
+            Telemetry Report
+          </h2>
+          <p className="mt-1 text-sm text-[color:var(--tf-pilot-muted)]">
+            Operational visibility for the last reported period.
+          </p>
+        </header>
 
-          {/* Loading state */}
-          {isLoading && <LoadingSkeleton />}
+        {/* Loading state */}
+        {isLoading && <LoadingSkeleton />}
 
-          {/* Error state */}
-          {!isLoading && error && (
-            <ErrorDisplay message={error} onRetry={reload} />
-          )}
+        {/* Error state */}
+        {!isLoading && error && (
+          <ErrorDisplay message={error} onRetry={reload} />
+        )}
 
-          {/* Empty state */}
-          {!isLoading && !error && !hasData && <EmptyState />}
+        {/* Empty state */}
+        {!isLoading && !error && !hasData && <EmptyState />}
 
-          {/* Success state */}
-          {!isLoading && !error && hasData && (
-            <div className="space-y-8">
-              {/* Period info */}
-              {report.period.from && report.period.to && (
-                <p className="text-sm text-slate-400">
-                  Period: {report.period.from} — {report.period.to}
-                </p>
-              )}
-
-              {/* Summary cards (presentation-only sums of received data) */}
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <SummaryCard
-                  label="Total events"
-                  value={String(totalEvents(eventVolume))}
-                />
-                <SummaryCard
-                  label="Operational failures"
-                  value={String(totalFailures(operationalFailures))}
-                />
-                <SummaryCard
-                  label="Stock insufficiency"
-                  value={String(totalStockInsufficiency(stockInsufficiency))}
-                />
-                <SummaryCard
-                  label="Auth attempts"
-                  value={String(totalAuthAttempts(authRate))}
-                />
+        {/* Success state */}
+        {!isLoading && !error && hasData && (
+          <div className="space-y-8">
+            {/* Period info */}
+            {report.period.from && report.period.to && (
+              <div className="min-w-0 rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] px-4 py-3 text-sm">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[color:var(--tf-pilot-muted)]">Reporting period</p>
+                <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+                  <div className="min-w-0">
+                    <dt className="text-xs text-[color:var(--tf-pilot-muted)]">From</dt>
+                    <dd className="break-words font-medium tabular-nums">
+                      <time dateTime={report.period.from} title={report.period.from}>{formatPeriodTimestamp(report.period.from)}</time>
+                    </dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="text-xs text-[color:var(--tf-pilot-muted)]">To</dt>
+                    <dd className="break-words font-medium tabular-nums">
+                      <time dateTime={report.period.to} title={report.period.to}>{formatPeriodTimestamp(report.period.to)}</time>
+                    </dd>
+                  </div>
+                </dl>
               </div>
+            )}
 
-              {/* A — Event Volume */}
-              <MetricSection title="A. Event Volume">
-                <DataTable
-                  caption="Event volume by day and type"
-                  columns={[
-                    { key: "day", label: "Day" },
-                    { key: "event_type", label: "Event Type" },
-                    { key: "count", label: "Count" },
-                  ]}
-                  rows={eventVolume as unknown as Record<string, unknown>[]}
-                  rowKey="day"
-                />
-              </MetricSection>
-
-              {/* B — Operational Failures */}
-              <MetricSection title="B. Operational Failures">
-                <DataTable
-                  caption="Operational failures by type and day"
-                  columns={[
-                    { key: "day", label: "Day" },
-                    { key: "event_type", label: "Failure Type" },
-                    { key: "count", label: "Count" },
-                  ]}
-                  rows={
-                    operationalFailures as unknown as Record<string, unknown>[]
-                  }
-                  rowKey="day"
-                />
-              </MetricSection>
-
-              {/* C — Stock Insufficiency */}
-              <MetricSection title="C. Stock Insufficiency">
-                <DataTable
-                  caption="Stock insufficiency by day, warehouse and category"
-                  columns={[
-                    { key: "day", label: "Day" },
-                    { key: "warehouse", label: "Warehouse" },
-                    { key: "product_category", label: "Product Category" },
-                    { key: "count", label: "Count" },
-                  ]}
-                  rows={
-                    stockInsufficiency as unknown as Record<string, unknown>[]
-                  }
-                  rowKey="day"
-                />
-              </MetricSection>
-
-              {/* D — Auth Failure Rate */}
-              <MetricSection title="D. Auth Failure Rate">
-                <AuthFailureRateTable records={authRate} />
-              </MetricSection>
+            {/* Summary cards (presentation-only sums of received data) */}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <SummaryCard
+                label="Total events"
+                value={String(totalEvents(eventVolume))}
+              />
+              <SummaryCard
+                label="Operational failures"
+                value={String(totalFailures(operationalFailures))}
+              />
+              <SummaryCard
+                label="Stock insufficiency"
+                value={String(totalStockInsufficiency(stockInsufficiency))}
+              />
+              <SummaryCard
+                label="Auth attempts"
+                value={String(totalAuthAttempts(authRate))}
+              />
             </div>
-          )}
-        </main>
-      </div>
+
+            {/* A — Event Volume */}
+            <MetricSection title="A. Event Volume">
+              <DataTable
+                caption="Event volume by day and type"
+                columns={[
+                  { key: "day", label: "Day" },
+                  { key: "event_type", label: "Event Type" },
+                  { key: "count", label: "Count" },
+                ]}
+                rows={eventVolume as unknown as Record<string, unknown>[]}
+                rowKey="day"
+              />
+            </MetricSection>
+
+            {/* B — Operational Failures */}
+            <MetricSection title="B. Operational Failures">
+              <DataTable
+                caption="Operational failures by type and day"
+                columns={[
+                  { key: "day", label: "Day" },
+                  { key: "event_type", label: "Failure Type" },
+                  { key: "count", label: "Count" },
+                ]}
+                rows={
+                  operationalFailures as unknown as Record<string, unknown>[]
+                }
+                rowKey="day"
+              />
+            </MetricSection>
+
+            {/* C — Stock Insufficiency */}
+            <MetricSection title="C. Stock Insufficiency">
+              <DataTable
+                caption="Stock insufficiency by day, warehouse and category"
+                columns={[
+                  { key: "day", label: "Day" },
+                  { key: "warehouse", label: "Warehouse" },
+                  { key: "product_category", label: "Product Category" },
+                  { key: "count", label: "Count" },
+                ]}
+                rows={
+                  stockInsufficiency as unknown as Record<string, unknown>[]
+                }
+                rowKey="day"
+              />
+            </MetricSection>
+
+            {/* D — Auth Failure Rate */}
+            <MetricSection title="D. Auth Failure Rate">
+              <AuthFailureRateTable records={authRate} />
+            </MetricSection>
+          </div>
+        )}
+      </PilotShell>
     </AuthGuard>
   );
 }

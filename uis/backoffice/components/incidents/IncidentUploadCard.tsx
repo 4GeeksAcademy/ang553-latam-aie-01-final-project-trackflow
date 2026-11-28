@@ -1,5 +1,6 @@
 "use client";
 
+import controls from "@/components/layout/PilotControls.module.css";
 import { useRef, useState } from "react";
 
 interface Props {
@@ -46,16 +47,16 @@ export function IncidentUploadCard({ onAnalyze, isLoading, errorMessage }: Props
   const displayError = localError ?? errorMessage;
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-6 shadow-[0_10px_40px_rgba(15,23,42,0.35)]">
-      <h3 className="text-xl font-semibold text-white">Upload CSV</h3>
-      <p className="mt-1 text-sm text-slate-400">
+    <section className="rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] p-6 shadow-[var(--tf-pilot-shadow)]">
+      <h3 className="text-xl font-semibold text-[color:var(--tf-pilot-navy)]">Upload CSV</h3>
+      <p className="mt-1 text-sm text-[color:var(--tf-pilot-muted)]">
         Select a TrackFlow incident CSV file to analyse its metrics.
       </p>
 
       {/* ── Drop / click zone ── */}
-      <div className="mt-6 flex flex-col items-center gap-4 rounded-xl border-2 border-dashed border-white/15 bg-slate-950/40 px-8 py-12">
+      <div className={`${controls.dropZone} mt-4 flex flex-col items-center gap-3 rounded-xl border border-dashed bg-[var(--tf-pilot-subtle)] px-4 py-5 text-center transition-colors sm:px-6`}>
         <svg
-          className="h-10 w-10 text-slate-500"
+          className="size-10 rounded-lg bg-cyan-50 p-2 text-[color:var(--tf-pilot-accent)]"
           fill="none"
           stroke="currentColor"
           strokeWidth={1.5}
@@ -71,14 +72,14 @@ export function IncidentUploadCard({ onAnalyze, isLoading, errorMessage }: Props
 
         {/* Selected file name */}
         {file ? (
-          <p className="max-w-full truncate text-sm font-medium text-cyan-300">
+          <p className="max-w-full truncate text-sm font-semibold text-[color:var(--tf-pilot-navy)]" title={file.name}>
             {file.name}
           </p>
         ) : (
           <>
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-[color:var(--tf-pilot-muted)]">
               <span
-                className="cursor-pointer font-medium text-slate-300 hover:text-white"
+                className={controls.ghost}
                 onClick={() => inputRef.current?.click()}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
@@ -89,11 +90,10 @@ export function IncidentUploadCard({ onAnalyze, isLoading, errorMessage }: Props
                 role="button"
                 tabIndex={0}
               >
-                Click to select
-              </span>{" "}
-              or drag and drop
+                Select CSV file
+              </span>
             </p>
-            <p className="text-xs text-slate-500">.csv files only</p>
+            <p className="text-xs text-[color:var(--tf-pilot-muted)]">.csv files only</p>
           </>
         )}
 
@@ -111,11 +111,7 @@ export function IncidentUploadCard({ onAnalyze, isLoading, errorMessage }: Props
           <button
             onClick={handleClick}
             disabled={isLoading}
-            className={`rounded-lg border px-5 py-2.5 text-sm font-medium shadow-sm transition ${
-              isLoading
-                ? "cursor-not-allowed border-cyan-800/40 bg-cyan-900/30 text-cyan-600"
-                : "cursor-pointer border-cyan-600/40 bg-cyan-600/20 text-cyan-300 hover:bg-cyan-600/30"
-            }`}
+            className={controls.primary}
           >
             {isLoading ? (
               <span className="flex items-center gap-2">
@@ -149,7 +145,7 @@ export function IncidentUploadCard({ onAnalyze, isLoading, errorMessage }: Props
 
         {/* Error message */}
         {displayError && (
-          <p className="max-w-full text-center text-sm text-rose-400">
+          <p className="max-w-full text-center text-sm text-rose-800">
             {displayError}
           </p>
         )}

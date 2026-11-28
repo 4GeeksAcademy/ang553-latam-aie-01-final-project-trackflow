@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useState, useCallback } from "react";
 import { AuthGuard } from "@/components/layout/AuthGuard";
-import { BackofficeHeader } from "@/components/layout/BackofficeHeader";
+import { PilotShell } from "@/components/layout/PilotShell";
 import { IncidentUploadCard } from "@/components/incidents/IncidentUploadCard";
 import { IncidentSummaryPlaceholder } from "@/components/incidents/IncidentSummaryPlaceholder";
 import { IncidentOperations } from "@/components/incidents/IncidentOperations";
@@ -17,7 +17,7 @@ const IncidentSummary = dynamic(
     ),
   {
     loading: () => (
-      <p className="text-sm text-slate-400" role="status" aria-live="polite">
+      <p className="text-sm text-[color:var(--tf-pilot-muted)]" role="status" aria-live="polite">
         Loading analysis summary…
       </p>
     ),
@@ -89,16 +89,14 @@ export default function IncidentsPage() {
 
   return (
     <AuthGuard>
-    <div className="min-h-screen">
-      <BackofficeHeader />
-      <main className="mx-auto max-w-7xl px-6 py-10">
+      <PilotShell>
         {/* ── Page header ── */}
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-cyan-300">
+          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[color:var(--tf-pilot-accent)]">
             Incident analysis
           </p>
-          <h2 className="mt-3 text-3xl font-bold text-white">Incident Analysis</h2>
-          <p className="mt-3 max-w-3xl text-slate-300">
+          <h2 className="mt-2 text-3xl font-bold tracking-tight text-[color:var(--tf-pilot-navy)]">Incident Analysis</h2>
+          <p className="mt-3 max-w-3xl text-[color:var(--tf-pilot-muted)]">
             Upload a TrackFlow incident CSV file to validate records, view aggregate
             metrics, and export the results. All data is processed server-side and no
             individual records are retained.
@@ -108,7 +106,7 @@ export default function IncidentsPage() {
         <IncidentOperations />
 
         {/* ── Upload card ── */}
-        <div className="mt-8">
+        <div className="mt-6">
           <IncidentUploadCard
             onAnalyze={handleAnalyze}
             isLoading={isLoading}
@@ -118,13 +116,13 @@ export default function IncidentsPage() {
 
         {/* ── Confidence indicator when result arrives ── */}
         {result && !isLoading && (
-          <div className="mt-4 rounded-lg border border-emerald-800/30 bg-emerald-950/30 px-4 py-3 text-sm text-emerald-300">
+          <div className="mt-4 rounded-lg border border-emerald-800/30 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
             Analysis complete. JSON received from backend successfully.
           </div>
         )}
 
         {/* ── Summary / placeholders ── */}
-        <div className="mt-10">
+        <div className="mt-5">
           {result ? (
             <IncidentSummary
               result={result}
@@ -137,13 +135,12 @@ export default function IncidentsPage() {
 
         {/* ── Download error ── */}
         {downloadError && (
-          <div className="mt-4 rounded-lg border border-rose-800/30 bg-rose-950/30 px-4 py-3 text-sm text-rose-300">
+          <div className="mt-4 rounded-lg border border-rose-800/30 bg-rose-50 px-4 py-3 text-sm text-rose-800">
             Download error: {downloadError}
           </div>
         )}
         </div>
-      </main>
-    </div>
+      </PilotShell>
     </AuthGuard>
   );
 }

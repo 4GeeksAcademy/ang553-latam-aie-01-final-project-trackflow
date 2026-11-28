@@ -1,3 +1,4 @@
+import controls from "@/components/layout/PilotControls.module.css";
 import { useEffect, useState } from "react";
 import { getRfpCommercialTicket, RfpApiError } from "@/lib/rfpApi";
 import { newerRfpCommercialTicket } from "@/lib/rfpFeedState";
@@ -22,13 +23,13 @@ function serviceLabels(services: RfpDepartmentId[]) {
 export function RfpNotificationStatus({ feed }: { feed: RfpFeed }) {
   return (
     <div className="space-y-2">
-      <p role="status" className="text-sm text-slate-300">{CONNECTION_LABELS[feed.connection]}</p>
+      <p role="status" className={feed.connection === "connected" ? controls.positive : controls.chip}>{CONNECTION_LABELS[feed.connection]}</p>
       <div aria-live="polite" aria-atomic="true">
         {feed.notice && (
-          <div className="rounded-xl border border-cyan-400/40 bg-cyan-950/40 p-4 text-sm text-cyan-100">
+          <div className="rounded-xl border border-cyan-200 bg-cyan-50 p-4 text-sm text-[var(--tf-pilot-accent)]">
             <p className="font-semibold">Nueva RFP en análisis</p>
             <p>{feed.notice.client_name ?? "Cliente por identificar"} · {serviceLabels(feed.notice.services_requested)}</p>
-            <p className="break-all text-xs text-cyan-200">Ticket {feed.notice.ticket_id}</p>
+            <p className="break-all text-xs text-[var(--tf-pilot-accent)]">Ticket {feed.notice.ticket_id}</p>
           </div>
         )}
       </div>
@@ -37,7 +38,7 @@ export function RfpNotificationStatus({ feed }: { feed: RfpFeed }) {
 }
 
 export function NewTicketBadge() {
-  return <span className="rounded-full border border-cyan-400/40 bg-cyan-900/60 px-2 py-0.5 text-xs font-semibold text-cyan-100">Nuevo</span>;
+  return <span className={controls.chip}>Nuevo</span>;
 }
 
 function CommercialRfpDetail({ initial, reconcileTicket }: {
@@ -79,19 +80,19 @@ function CommercialRfpDetail({ initial, reconcileTicket }: {
       clearTimeout(timer);
     };
   }, [ticket_id, reconcileTicket]);
-  if (denied) return <p role="alert" className="text-sm text-rose-200">El ticket ya no está disponible.</p>;
+  if (denied) return <p role="alert" className="text-sm text-rose-800">El ticket ya no está disponible.</p>;
   const ticket = loaded ? newerRfpCommercialTicket(initial, loaded) : initial;
 
   return (
-    <section aria-label="Detalle comercial de RFP" className="rounded-xl border border-white/10 bg-slate-950/60 p-4 text-sm">
-      {failed && <p role="alert" className="mb-2 text-rose-200">No se pudo actualizar el detalle.</p>}
-      <h3 className="break-all font-semibold text-white">Ticket {ticket.ticket_id}</h3>
-      <dl className="mt-3 grid gap-3 text-slate-100 sm:grid-cols-2">
-        <div><dt className="text-slate-400">Cliente</dt><dd>{ticket.client_name ?? "Por identificar"}</dd></div>
-        <div><dt className="text-slate-400">RFP</dt><dd>{ticket.rfp_id ?? "Sin identificador en el documento"}</dd></div>
-        <div><dt className="text-slate-400">País</dt><dd>{ticket.client_country ?? "Sin confirmar"}</dd></div>
-        <div><dt className="text-slate-400">Servicios solicitados</dt><dd>{serviceLabels(ticket.services_requested) || "Sin confirmar"}</dd></div>
-        <div><dt className="text-slate-400">Estado</dt><dd>{TICKET_LABELS[ticket.status]}{ticket.job_status && ` · ${JOB_LABELS[ticket.job_status]}`}</dd></div>
+    <section aria-label="Detalle comercial de RFP" className="rounded-xl border border-[var(--tf-pilot-line)] bg-[var(--tf-pilot-subtle)] p-4 text-sm">
+      {failed && <p role="alert" className="mb-2 text-rose-800">No se pudo actualizar el detalle.</p>}
+      <h3 className="break-all font-semibold text-[var(--tf-pilot-navy)]">Ticket {ticket.ticket_id}</h3>
+      <dl className="mt-3 grid gap-3 text-[var(--tf-pilot-ink)] sm:grid-cols-2">
+        <div><dt className="text-[var(--tf-pilot-muted)]">Cliente</dt><dd>{ticket.client_name ?? "Por identificar"}</dd></div>
+        <div><dt className="text-[var(--tf-pilot-muted)]">RFP</dt><dd>{ticket.rfp_id ?? "Sin identificador en el documento"}</dd></div>
+        <div><dt className="text-[var(--tf-pilot-muted)]">País</dt><dd>{ticket.client_country ?? "Sin confirmar"}</dd></div>
+        <div><dt className="text-[var(--tf-pilot-muted)]">Servicios solicitados</dt><dd>{serviceLabels(ticket.services_requested) || "Sin confirmar"}</dd></div>
+        <div><dt className="text-[var(--tf-pilot-muted)]">Estado</dt><dd>{TICKET_LABELS[ticket.status]}{ticket.job_status && ` · ${JOB_LABELS[ticket.job_status]}`}</dd></div>
       </dl>
     </section>
   );
@@ -101,19 +102,19 @@ export function CommercialRfpIntake({ feed }: { feed: RfpFeed }) {
   const [selected, setSelected] = useState<RfpCommercialTicket | null>(null);
   const detail = selected ? feed.tickets.find((ticket) => ticket.ticket_id === selected.ticket_id) ?? selected : null;
   return (
-    <section aria-labelledby="rfp-commercial-title" className="space-y-4 rounded-2xl border border-white/10 bg-slate-900/70 p-5">
-      <h2 id="rfp-commercial-title" className="text-lg font-semibold text-white">Recepción comercial</h2>
+    <section aria-labelledby="rfp-commercial-title" className="space-y-4 rounded-xl border border-[var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] shadow-[var(--tf-pilot-shadow)] p-5">
+      <h2 id="rfp-commercial-title" className="text-lg font-semibold text-[var(--tf-pilot-navy)]">Recepción comercial</h2>
       <RfpNotificationStatus feed={feed} />
-      {feed.tickets.length === 0 ? <p className="text-sm text-slate-400">Todavía no hay RFPs disponibles.</p> : (
+      {feed.tickets.length === 0 ? <p className="text-sm text-[var(--tf-pilot-muted)]">Todavía no hay RFPs disponibles.</p> : (
         <ul className="grid gap-2">{feed.tickets.map((row) => (
           <li key={row.ticket_id}>
             <button type="button" aria-pressed={selected?.ticket_id === row.ticket_id} onClick={() => setSelected(row)}
-              className={`w-full rounded-xl border p-3 text-left ${selected?.ticket_id === row.ticket_id ? "border-cyan-400/50" : "border-white/10 hover:border-white/20"}`}>
-              <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-white">
+              className={`w-full rounded-xl border p-3 text-left ${selected?.ticket_id === row.ticket_id ? "border-[var(--tf-pilot-accent)] bg-cyan-50" : "border-[var(--tf-pilot-line)] hover:border-[var(--tf-pilot-accent)]"}`}>
+              <span className="flex flex-wrap items-center gap-2 break-all text-sm font-medium text-[var(--tf-pilot-navy)]">
                 {row.client_name ?? row.rfp_id ?? row.ticket_id}
                 {feed.newTickets.has(row.ticket_id) && <NewTicketBadge />}
               </span>
-              <span className="block text-xs text-slate-400">{TICKET_LABELS[row.status]} · {displayRfpDate(row.created_at)}</span>
+              <span className="block text-xs text-[var(--tf-pilot-muted)]">{TICKET_LABELS[row.status]} · {displayRfpDate(row.created_at)}</span>
             </button>
           </li>
         ))}</ul>

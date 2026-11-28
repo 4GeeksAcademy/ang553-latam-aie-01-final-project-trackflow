@@ -1,0 +1,10 @@
+.link {
+  color: var(--tf-pilot-accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.link:hover {
+  color: var(--tf-pilot-navy);
+}

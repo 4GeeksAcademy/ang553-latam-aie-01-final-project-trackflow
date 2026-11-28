@@ -1,5 +1,6 @@
 "use client";
 
+import controls from "@/components/layout/PilotControls.module.css";
 import type { IncidentAnalysisResult } from "@/types/incidents";
 import { IncidentSummaryPlaceholder } from "@/components/incidents/IncidentSummaryPlaceholder";
 
@@ -35,16 +36,16 @@ const ERROR_LABELS: Record<string, string> = {
 function MetricCard({
   title,
   value,
-  accent = "text-white",
+  accent = "text-[color:var(--tf-pilot-navy)]",
 }: {
   title: string;
   value: string;
   accent?: string;
 }) {
   return (
-    <article className="rounded-2xl border border-white/10 bg-slate-900/70 p-5 shadow-[0_10px_40px_rgba(15,23,42,0.35)]">
-      <p className="text-sm font-medium text-slate-400">{title}</p>
-      <p className={`mt-3 text-3xl font-bold ${accent}`}>{value}</p>
+    <article className="rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] p-5 shadow-[var(--tf-pilot-shadow)]">
+      <p className="text-xs font-semibold uppercase tracking-wide text-[color:var(--tf-pilot-muted)]">{title}</p>
+      <p className={`mt-2 text-3xl font-bold tabular-nums ${accent}`}>{value}</p>
     </article>
   );
 }
@@ -59,14 +60,14 @@ function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-6">
-      <h3 className="text-xl font-semibold text-white">{title}</h3>
+    <section className="rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] p-6 shadow-[var(--tf-pilot-shadow)]">
+      <h3 className="text-xl font-semibold text-[color:var(--tf-pilot-navy)]">{title}</h3>
       {isEmpty && (
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-sm text-[color:var(--tf-pilot-muted)]">
           Available once a CSV file has been analysed.
         </p>
       )}
-      <div className="mt-5">{children}</div>
+      <div className="mt-3">{children}</div>
     </section>
   );
 }
@@ -84,15 +85,15 @@ function BreakdownRow({
 }) {
   const pct = total > 0 ? ((count / total) * 100).toFixed(1) : "0.0";
   return (
-    <div className="border-b border-white/5 py-2.5 last:border-none">
+    <div className="border-b border-[color:var(--tf-pilot-line)] py-2.5 last:border-none">
       <div className="flex items-center justify-between">
-        <span className="text-sm text-slate-300">{label}</span>
-        <span className="text-sm font-medium text-white">
-          {count} <span className="text-slate-500">&mdash; {pct}%</span>
+        <span className="text-sm text-[color:var(--tf-pilot-muted)]">{label}</span>
+        <span className="text-sm font-medium text-[color:var(--tf-pilot-navy)]">
+          {count} <span className="text-[color:var(--tf-pilot-muted)]">&mdash; {pct}%</span>
         </span>
       </div>
       {/* Progress bar */}
-      <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+      <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[var(--tf-pilot-subtle)]">
         <div
           className={`h-full rounded-full transition-all duration-500 ${color}`}
           style={{ width: `${Math.min(100, parseFloat(pct))}%` }}
@@ -104,18 +105,18 @@ function BreakdownRow({
 
 function SimpleRow({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="flex items-center justify-between border-b border-white/5 py-2.5 last:border-none">
-      <span className="text-sm text-slate-400">{label}</span>
-      <span className="text-sm font-medium text-white">{value}</span>
+    <div className="flex items-center justify-between border-b border-[color:var(--tf-pilot-line)] py-2.5 last:border-none">
+      <span className="text-sm text-[color:var(--tf-pilot-muted)]">{label}</span>
+      <span className="text-sm font-medium text-[color:var(--tf-pilot-navy)]">{value}</span>
     </div>
   );
 }
 
 function EmptyRow({ label }: { label: string }) {
   return (
-    <div className="flex items-center justify-between border-b border-white/5 py-2.5 last:border-none">
-      <span className="text-sm text-slate-400">{label}</span>
-      <span className="text-sm text-slate-600">&mdash;</span>
+    <div className="flex items-center justify-between border-b border-[color:var(--tf-pilot-line)] py-2.5 last:border-none">
+      <span className="text-sm text-[color:var(--tf-pilot-muted)]">{label}</span>
+      <span className="text-sm text-[color:var(--tf-pilot-muted)]">&mdash;</span>
     </div>
   );
 }
@@ -207,29 +208,29 @@ export function IncidentSummary({ result, onDownload, isDownloading }: Props) {
   const scoreKeys = [1, 2, 3, 4, 5];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       {/* ── Top metric cards ── */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard title="Total records" value={String(result.total_records)} />
         <MetricCard
           title="Valid records"
           value={String(result.valid_records)}
-          accent="text-emerald-400"
+          accent="text-emerald-800"
         />
         <MetricCard
           title="Invalid records"
           value={String(result.invalid_records)}
-          accent="text-rose-400"
+          accent="text-rose-800"
         />
         <MetricCard
           title="Average satisfaction"
           value={String(result.average_satisfaction)}
-          accent="text-cyan-300"
+          accent="text-[color:var(--tf-pilot-accent)]"
         />
       </div>
 
       {/* ── Breakdown sections ── */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         {/* ── Category ── */}
         <SectionCard title="Breakdown by category" isEmpty={!hasData}>
           {categoryItems.map((item) => (
@@ -308,11 +309,7 @@ export function IncidentSummary({ result, onDownload, isDownloading }: Props) {
         <button
           onClick={onDownload}
           disabled={!hasData || isDownloading}
-          className={`rounded-lg border px-6 py-3 text-sm font-medium shadow-sm transition ${
-            !hasData || isDownloading
-              ? "cursor-not-allowed border-white/10 bg-slate-800/50 text-slate-500"
-              : "cursor-pointer border-cyan-600/40 bg-cyan-600/20 text-cyan-300 hover:bg-cyan-600/30"
-          }`}
+          className={controls.secondary}
         >
           {isDownloading ? "Downloading\u2026" : "Download results CSV"}
         </button>

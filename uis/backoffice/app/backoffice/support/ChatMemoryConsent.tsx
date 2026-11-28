@@ -1,5 +1,6 @@
 "use client";
 
+import controls from "@/components/layout/PilotControls.module.css";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { currentChatMemoryProposal } from "@/lib/chatMemory";
 import {
@@ -43,19 +44,19 @@ export function MemoryProposalCard({
   const editingLocksDecision = editing && onCancelEdit !== undefined;
 
   return (
-    <section aria-live="polite" className={`border border-cyan-400/30 bg-cyan-950/20 ${compact ? "mt-3 max-h-64 shrink-0 overflow-y-auto rounded-lg p-3" : "mt-6 rounded-2xl p-6"}`}>
-      <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-semibold uppercase tracking-wider text-cyan-300">Propuesta de memoria · dato reportado por usuario</p><span className="rounded-full border border-cyan-400/30 px-2.5 py-1 text-xs text-cyan-200">{proposal.scope === "client" ? "Ámbito cliente" : "Ámbito global"}</span></div>
-      <h2 className="mt-2 text-lg font-semibold text-white">{memoryCategoryLabels[proposal.category]}</h2>
-      <pre className="mt-3 overflow-x-auto whitespace-pre-wrap rounded-lg bg-slate-950 p-3 text-sm text-slate-200">{JSON.stringify(proposal.content, null, 2)}</pre>
-      <p className="mt-3 text-xs leading-5 text-slate-400">{proposal.scope === "client" ? "Si la aceptas, podrá reutilizarse solo dentro del cliente indicado y por usuarios autorizados." : "Si la aceptas, podrá reutilizarse globalmente únicamente bajo la política administrativa permitida."} No se activará hasta que la confirmes. Expira: {new Date(proposal.expires_at).toLocaleString()}.</p>
-      {editing && <label className="mt-4 block text-sm text-slate-200">Contenido estructurado (JSON)<textarea rows={7} value={editText} onChange={(event) => onChange(event.target.value)} disabled={disabled} className="mt-2 w-full rounded-lg border border-white/10 bg-slate-950 p-3 font-mono text-sm text-white" /></label>}
+    <section aria-live="polite" className={`border border-[var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] ${compact ? "mt-3 max-h-64 shrink-0 overflow-y-auto rounded-lg p-3" : "mt-6 rounded-2xl p-6"}`}>
+      <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-semibold uppercase tracking-wider text-[var(--tf-pilot-accent)]">Propuesta de memoria · dato reportado por usuario</p><span className={controls.chip}>{proposal.scope === "client" ? "Ámbito cliente" : "Ámbito global"}</span></div>
+      <h2 className="mt-2 text-lg font-semibold text-[var(--tf-pilot-navy)]">{memoryCategoryLabels[proposal.category]}</h2>
+      <pre className="mt-3 overflow-x-auto whitespace-pre-wrap [overflow-wrap:anywhere] rounded-lg bg-[var(--tf-pilot-subtle)] p-3 text-sm text-[var(--tf-pilot-ink)]">{JSON.stringify(proposal.content, null, 2)}</pre>
+      <p className="mt-3 text-xs leading-5 text-[var(--tf-pilot-muted)]">{proposal.scope === "client" ? "Si la aceptas, podrá reutilizarse solo dentro del cliente indicado y por usuarios autorizados." : "Si la aceptas, podrá reutilizarse globalmente únicamente bajo la política administrativa permitida."} No se activará hasta que la confirmes. Expira: {new Date(proposal.expires_at).toLocaleString()}.</p>
+      {editing && <label className="mt-4 block text-sm text-[var(--tf-pilot-ink)]">Contenido estructurado (JSON)<textarea rows={7} value={editText} onChange={(event) => onChange(event.target.value)} disabled={disabled} className={`mt-2 ${controls.field} font-mono`} /></label>}
       <div className="mt-4 flex flex-wrap gap-3">
-        <button type="button" disabled={disabled || editingLocksDecision} onClick={onApprove} className="rounded-lg bg-emerald-400 px-4 py-2 text-sm font-semibold text-slate-950 disabled:opacity-60">Aceptar</button>
-        <button type="button" disabled={disabled || editingLocksDecision} onClick={onReject} className="rounded-lg border border-rose-400/50 px-4 py-2 text-sm font-semibold text-rose-200 disabled:opacity-60">Rechazar</button>
-        {!editing ? <button type="button" disabled={disabled} onClick={onStartEdit} className="rounded-lg border border-cyan-400/50 px-4 py-2 text-sm font-semibold text-cyan-200 disabled:opacity-60">Editar</button> : <button type="button" disabled={disabled} onClick={onEdit} className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950 disabled:opacity-60">Crear propuesta corregida</button>}
-        {editing && onCancelEdit && <button type="button" disabled={disabled} onClick={onCancelEdit} className="rounded-lg border border-white/20 px-4 py-2 text-sm text-slate-200 disabled:opacity-60">Cancelar edición</button>}
+        <button type="button" disabled={disabled || editingLocksDecision} onClick={onApprove} className={controls.primary}>Aceptar</button>
+        <button type="button" disabled={disabled || editingLocksDecision} onClick={onReject} className={controls.secondary}>Rechazar</button>
+        {!editing ? <button type="button" disabled={disabled} onClick={onStartEdit} className={controls.secondary}>Editar</button> : <button type="button" disabled={disabled} onClick={onEdit} className={controls.primary}>Crear propuesta corregida</button>}
+        {editing && onCancelEdit && <button type="button" disabled={disabled} onClick={onCancelEdit} className={controls.ghost}>Cancelar edición</button>}
       </div>
-      {editing && <p className="mt-3 text-xs text-amber-200">La corrección crea otra propuesta y requerirá una nueva confirmación.</p>}
+      {editing && <p className="mt-3 text-xs text-amber-900">La corrección crea otra propuesta y requerirá una nueva confirmación.</p>}
     </section>
   );
 }
@@ -225,8 +226,8 @@ export function ChatMemoryConsent({
 
   return (
     <>
-      {readError && settled && <p role="alert" className="mt-2 text-xs text-rose-300">{readError}</p>}
-      {message && settled && <p role={message.error ? "alert" : "status"} className={`mt-2 text-xs ${message.error ? "text-rose-300" : "text-amber-200"}`}>{message.text}</p>}
+      {readError && settled && <p role="alert" className="mt-2 text-xs text-rose-800">{readError}</p>}
+      {message && settled && <p role={message.error ? "alert" : "status"} className={`mt-2 text-xs ${message.error ? "text-rose-800" : "text-amber-900"}`}>{message.text}</p>}
       {proposal && <MemoryProposalCard
         proposal={proposal}
         editing={edit?.proposalId === proposal.id}

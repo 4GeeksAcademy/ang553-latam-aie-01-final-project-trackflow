@@ -1,19 +1,20 @@
 "use client";
 
+import controls from "@/components/layout/PilotControls.module.css";
 import { useEffect, useState } from "react";
 import { AuthGuard } from "@/components/layout/AuthGuard";
-import { BackofficeHeader } from "@/components/layout/BackofficeHeader";
+import { PilotShell } from "@/components/layout/PilotShell";
 import {
   getWeeklyPerformanceReport,
   ReportingApiError,
 } from "@/lib/reportingApi";
 import type { WeeklyPerformanceReport } from "@/types/reporting";
 
-function StateMessage({ title, detail }: { title: string; detail: string }) {
+function StateMessage({ title, detail, empty = false }: { title: string; detail: string; empty?: boolean }) {
   return (
-    <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-8 text-center" role="status">
-      <h3 className="text-lg font-semibold text-white">{title}</h3>
-      <p className="mt-2 text-sm text-slate-400">{detail}</p>
+    <section className={`rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] p-5 shadow-[var(--tf-pilot-shadow)] ${empty ? "border-l-4 border-l-cyan-700" : ""}`} role="status">
+      <h3 className="text-lg font-semibold tracking-tight text-[color:var(--tf-pilot-navy)]">{title}</h3>
+      <p className="mt-1 max-w-prose text-sm text-[color:var(--tf-pilot-muted)]">{detail}</p>
     </section>
   );
 }
@@ -74,72 +75,69 @@ export default function ReportingPage() {
 
   return (
     <AuthGuard>
-      <div className="min-h-screen">
-        <BackofficeHeader />
-        <main className="mx-auto max-w-7xl px-6 py-10">
-          <header className="mb-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-cyan-300">TrackFlow Internal</p>
-            <h2 className="mt-2 text-2xl font-bold text-white">Reporte Semanal de Desempeño por Almacén y Cliente</h2>
-            <p className="mt-2 text-sm text-slate-400">
-              {report ? `Semana del ${report.week_start}` : "Última publicación semanal válida"}
-            </p>
-          </header>
+      <PilotShell>
+        <header className="mb-6">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--tf-pilot-accent)]">TrackFlow Internal</p>
+          <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl text-[color:var(--tf-pilot-navy)]">Reporte Semanal de Desempeño por Almacén y Cliente</h2>
+          <p className="mt-2 text-sm tabular-nums text-[color:var(--tf-pilot-muted)]">
+            {report ? `Semana del ${report.week_start}` : "Última publicación semanal válida"}
+          </p>
+        </header>
 
-          {loading && <StateMessage title="Cargando reporte" detail="Consultando la publicación semanal…" />}
-          {!loading && error && (
-            <div>
-              <StateMessage title={errorCopy[0]} detail={errorCopy[1]} />
-              {error.statusCode !== 401 && error.statusCode !== 403 && (
-                <div className="mt-4 text-center">
-                  <button
-                    type="button"
-                    onClick={retry}
-                    className="rounded-lg border border-white/10 bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700"
-                  >
-                    Reintentar
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-          {!loading && report && report.entries.length === 0 && (
-            <StateMessage title="Publicación sin filas" detail="La semana fue publicada, pero no contiene combinaciones de almacén y cliente." />
-          )}
-          {!loading && report && report.entries.length > 0 && (
-            <div className="overflow-x-auto rounded-2xl border border-white/10 bg-slate-900/70">
-              <table className="w-full text-left text-sm">
-                <caption className="sr-only">Indicadores semanales por almacén y cliente</caption>
-                <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-slate-400">
-                  <tr>
-                    {[
-                      "Almacén",
-                      "Cliente",
-                      "Volumen de entrada",
-                      "Throughput de salida",
-                      "Frecuencia de quiebre de stock",
-                      "Tasa de discrepancia",
-                      "Eventos de discrepancia",
-                    ].map((label) => <th key={label} className="px-4 py-3">{label}</th>)}
+        {loading && <StateMessage title="Cargando reporte" detail="Consultando la publicación semanal…" />}
+        {!loading && error && (
+          <div>
+            <StateMessage title={errorCopy[0]} detail={errorCopy[1]} empty={error.statusCode === 404} />
+            {error.statusCode !== 401 && error.statusCode !== 403 && (
+              <div className="mt-3">
+                <button
+                  type="button"
+                  onClick={retry}
+                  className={controls.secondary}
+                >
+                  Reintentar
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+        {!loading && report && report.entries.length === 0 && (
+          <StateMessage empty title="Publicación sin filas" detail="La semana fue publicada, pero no contiene combinaciones de almacén y cliente." />
+        )}
+        {!loading && report && report.entries.length > 0 && (
+          <div className="min-w-0 max-w-full overflow-x-auto rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)]">
+            <table className="w-full min-w-max text-left text-sm">
+              <caption className="sr-only">Indicadores semanales por almacén y cliente</caption>
+              <thead className="border-b border-[color:var(--tf-pilot-line)] text-xs uppercase tracking-wider text-[color:var(--tf-pilot-muted)]">
+                <tr>
+                  {[
+                    "Almacén",
+                    "Cliente",
+                    "Volumen de entrada",
+                    "Throughput de salida",
+                    "Frecuencia de quiebre de stock",
+                    "Tasa de discrepancia",
+                    "Eventos de discrepancia",
+                  ].map((label) => <th key={label} className={`px-4 py-2.5 ${["Almacén", "Cliente"].includes(label) ? "" : "text-right"}`}>{label}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {report.entries.map((entry) => (
+                  <tr key={`${entry.warehouse}:${entry.client_id}`} className="border-b border-[color:var(--tf-pilot-line)] text-[color:var(--tf-pilot-ink)] last:border-0">
+                    <td className="px-4 py-2.5">{entry.warehouse}</td>
+                    <td className="px-4 py-3">{entry.client_id}</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums">{entry.inbound_units_count}</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums">{entry.outbound_orders_count}</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums">{entry.stockout_events_count}</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums">{formatRate(entry.discrepancy_rate)}</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums">{entry.discrepancy_events_count}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  {report.entries.map((entry) => (
-                    <tr key={`${entry.warehouse}:${entry.client_id}`} className="border-b border-white/5 text-slate-200 last:border-0">
-                      <td className="px-4 py-3">{entry.warehouse}</td>
-                      <td className="px-4 py-3">{entry.client_id}</td>
-                      <td className="px-4 py-3 tabular-nums">{entry.inbound_units_count}</td>
-                      <td className="px-4 py-3 tabular-nums">{entry.outbound_orders_count}</td>
-                      <td className="px-4 py-3 tabular-nums">{entry.stockout_events_count}</td>
-                      <td className="px-4 py-3 tabular-nums">{formatRate(entry.discrepancy_rate)}</td>
-                      <td className="px-4 py-3 tabular-nums">{entry.discrepancy_events_count}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </main>
-      </div>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </PilotShell>
     </AuthGuard>
   );
 }

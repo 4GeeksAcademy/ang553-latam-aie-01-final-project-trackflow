@@ -8,14 +8,15 @@ import {
   useState,
 } from "react";
 import { AuthGuard } from "@/components/layout/AuthGuard";
-import { BackofficeHeader } from "@/components/layout/BackofficeHeader";
+import { PilotShell } from "@/components/layout/PilotShell";
+import controls from "@/components/layout/PilotControls.module.css";
 import { useAuth } from "@/lib/AuthContext";
 import { ApiError, getMyProfile, updateMyProfile } from "@/lib/authApi";
 import type { UpdateProfilePayload, UserProfile } from "@/types/auth";
 
 /** Friendly label for potentially null profile values. */
 const NOT_PROVIDED = (
-  <span className="italic text-slate-500">Not provided</span>
+  <span className="italic text-[var(--tf-pilot-muted)]">Not provided</span>
 );
 
 /** Render a single profile field row in read-only mode. */
@@ -27,11 +28,11 @@ function ProfileField({
   value: string | null | undefined;
 }): React.ReactElement {
   return (
-    <div className="border-b border-white/10 pb-4 last:border-0 last:pb-0">
-      <dt className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">
+    <div className="border-b border-[var(--tf-pilot-line)] pb-3 last:border-0 last:pb-0">
+      <dt className="text-sm font-medium text-[var(--tf-pilot-muted)]">
         {label}
       </dt>
-      <dd className="mt-1.5 text-lg text-white">
+      <dd className="mt-1 break-words text-sm text-[var(--tf-pilot-ink)]">
         {value != null && value.trim().length > 0 ? value : NOT_PROVIDED}
       </dd>
     </div>
@@ -51,10 +52,10 @@ function EditableField({
   onChange: (e: ChangeEvent<HTMLInputElement>) => void;
 }): React.ReactElement {
   return (
-    <div className="border-b border-white/10 pb-4 last:border-0 last:pb-0">
+    <div className="space-y-1.5">
       <label
         htmlFor={`profile-${name}`}
-        className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300"
+        className="block text-sm font-medium text-[var(--tf-pilot-ink)]"
       >
         {label}
       </label>
@@ -64,7 +65,7 @@ function EditableField({
         type="text"
         value={value}
         onChange={onChange}
-        className="mt-1.5 block w-full rounded-lg border border-white/10 bg-slate-800 px-3.5 py-2.5 text-lg text-white placeholder-slate-500 transition-colors focus:border-cyan-400 focus:outline-none focus:ring-1 focus:ring-cyan-400"
+        className={controls.field}
       />
     </div>
   );
@@ -207,38 +208,35 @@ export default function ProfilePage(): React.ReactElement {
 
   return (
     <AuthGuard>
-      <div className="min-h-screen">
-        <BackofficeHeader />
-        <main className="mx-auto max-w-7xl px-6 py-10">
+      <PilotShell>
+        <div className="mx-auto max-w-5xl">
           {/* ── Page header ── */}
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.25em] text-cyan-300">
+          <header>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--tf-pilot-accent)]">
               Account
             </p>
-            <h2 className="mt-3 text-3xl font-bold text-white">Profile</h2>
-            <p className="mt-3 max-w-3xl text-slate-300">
+            <h1 className="mt-2 text-3xl font-bold text-[var(--tf-pilot-navy)]">Profile</h1>
+            <p className="mt-2 max-w-3xl text-sm text-[var(--tf-pilot-muted)]">
               Your account details and profile information.
             </p>
-          </div>
+          </header>
 
           {/* ── Load error (fatal) ── */}
           {loadError != null && (
-            <div className="mt-8 rounded-lg border border-rose-400/30 bg-rose-400/10 px-5 py-4">
-              <p className="text-sm font-medium text-rose-200">{loadError}</p>
+            <div role="alert" className="mt-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3">
+              <p className="break-words text-sm text-rose-800">{loadError}</p>
             </div>
           )}
 
           {/* ── Loading state ── */}
           {isProfileLoading && (
-            <div className="mt-8">
-              <p className="text-sm text-slate-400">Loading profile...</p>
-            </div>
+            <p role="status" className="mt-5 rounded-lg border border-[var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] px-4 py-3 text-sm text-[var(--tf-pilot-muted)]">Loading profile...</p>
           )}
 
           {/* ── Success message ── */}
           {successMessage != null && (
-            <div className="mt-8 rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-5 py-4">
-              <p className="text-sm font-medium text-emerald-200">
+            <div role="status" className="mt-5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3">
+              <p className="text-sm text-emerald-800">
                 {successMessage}
               </p>
             </div>
@@ -246,36 +244,36 @@ export default function ProfilePage(): React.ReactElement {
 
           {/* ── Save error ── */}
           {saveError != null && isEditing && (
-            <div className="mt-8 rounded-lg border border-rose-400/30 bg-rose-400/10 px-5 py-4">
-              <p className="text-sm font-medium text-rose-200">{saveError}</p>
+            <div role="alert" className="mt-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3">
+              <p className="break-words text-sm text-rose-800">{saveError}</p>
             </div>
           )}
 
           {/* ── Main card area ── */}
           {showContent && (
-            <div className="mt-8 grid gap-8 md:grid-cols-2">
+            <div className="mt-6 grid items-start gap-4 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
               {/* ── Email (always read-only, from AuthContext) ── */}
-              <div className="rounded-xl border border-white/10 bg-slate-900/50 p-6">
-                <h3 className="mb-5 text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">
+              <div className="min-w-0 rounded-xl border border-[var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] p-5 shadow-[var(--tf-pilot-shadow)]">
+                <h2 className="mb-4 text-lg font-semibold text-[var(--tf-pilot-navy)]">
                   Account
-                </h3>
+                </h2>
                 <dl className="space-y-4">
                   <ProfileField label="Email" value={user?.email ?? null} />
                 </dl>
               </div>
 
               {/* ── Profile Details (read or edit) ── */}
-              <div className="rounded-xl border border-white/10 bg-slate-900/50 p-6">
-                <div className="mb-5 flex items-center justify-between">
-                  <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">
+              <div className="min-w-0 rounded-xl border border-[var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] p-5 shadow-[var(--tf-pilot-shadow)]">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-lg font-semibold text-[var(--tf-pilot-navy)]">
                     Profile Details
-                  </h3>
+                  </h2>
 
                   {!isEditing && (
                     <button
                       type="button"
                       onClick={handleStartEditing}
-                      className="rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-3.5 py-1.5 text-xs font-medium text-cyan-200 transition-colors hover:bg-cyan-400/20 hover:text-cyan-100"
+                      className={controls.secondary}
                     >
                       Edit profile
                     </button>
@@ -284,7 +282,7 @@ export default function ProfilePage(): React.ReactElement {
 
                 {isEditing ? (
                   <form onSubmit={handleSubmit}>
-                    <dl className="space-y-4">
+                    <div className="space-y-4">
                       <EditableField
                         label="Name"
                         name="name"
@@ -303,13 +301,13 @@ export default function ProfilePage(): React.ReactElement {
                         value={formValues.address}
                         onChange={handleInputChange}
                       />
-                    </dl>
+                    </div>
 
-                    <div className="mt-6 flex gap-3">
+                    <div className="mt-5 flex flex-wrap gap-3">
                       <button
                         type="submit"
                         disabled={isSaving}
-                        className="rounded-lg bg-cyan-500 px-5 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-50"
+                        className={controls.primary}
                       >
                         {isSaving ? "Saving..." : "Save"}
                       </button>
@@ -317,7 +315,7 @@ export default function ProfilePage(): React.ReactElement {
                         type="button"
                         onClick={handleCancel}
                         disabled={isSaving}
-                        className="rounded-lg border border-white/10 px-5 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50"
+                        className={controls.secondary}
                       >
                         Cancel
                       </button>
@@ -339,8 +337,8 @@ export default function ProfilePage(): React.ReactElement {
               </div>
             </div>
           )}
-        </main>
-      </div>
+        </div>
+      </PilotShell>
     </AuthGuard>
   );
 }

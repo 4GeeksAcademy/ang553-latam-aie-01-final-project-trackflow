@@ -240,15 +240,15 @@ export function InboundStockForm({
 
   if (isLoading) {
     return (
-      <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-6">
+      <section className="rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] shadow-[var(--tf-pilot-shadow)] p-6">
         <div className="animate-pulse space-y-4">
-          <div className="h-5 w-48 rounded bg-slate-700" />
-          <div className="h-10 w-full rounded bg-slate-800" />
-          <div className="h-10 w-full rounded bg-slate-800" />
-          <div className="h-10 w-full rounded bg-slate-800" />
-          <div className="h-10 w-full rounded bg-slate-800" />
+          <div className="h-5 w-48 rounded bg-slate-200" />
+          <div className="h-10 w-full rounded bg-[var(--tf-pilot-subtle)]" />
+          <div className="h-10 w-full rounded bg-[var(--tf-pilot-subtle)]" />
+          <div className="h-10 w-full rounded bg-[var(--tf-pilot-subtle)]" />
+          <div className="h-10 w-full rounded bg-[var(--tf-pilot-subtle)]" />
         </div>
-        <p className="mt-3 text-sm text-slate-400">
+        <p className="mt-3 text-sm text-[color:var(--tf-pilot-muted)]">
           Loading products…
         </p>
       </section>
@@ -259,11 +259,11 @@ export function InboundStockForm({
 
   if (errorMessage) {
     return (
-      <section className="rounded-2xl border border-rose-800/30 bg-rose-950/30 p-6">
-        <h3 className="text-base font-semibold text-rose-200">
+      <section className="rounded-2xl border border-rose-800/30 bg-rose-50 p-6">
+        <h3 className="text-base font-semibold text-rose-800">
           Could not load products
         </h3>
-        <p className="mt-2 text-sm text-rose-300">{errorMessage}</p>
+        <p className="mt-2 text-sm text-rose-800">{errorMessage}</p>
       </section>
     );
   }
@@ -272,11 +272,11 @@ export function InboundStockForm({
 
   if (products.length === 0) {
     return (
-      <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-6">
-        <h3 className="text-lg font-semibold text-white">
+      <section className="rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] shadow-[var(--tf-pilot-shadow)] p-6">
+        <h3 className="text-lg font-semibold text-[color:var(--tf-pilot-navy)]">
           Register inbound
         </h3>
-        <p className="mt-2 text-sm text-slate-400">
+        <p className="mt-2 text-sm text-[color:var(--tf-pilot-muted)]">
           No SKUs are currently registered.  An inbound movement cannot
           be recorded.
         </p>
@@ -290,12 +290,12 @@ export function InboundStockForm({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="rounded-2xl border border-white/10 bg-slate-900/70 p-6"
+      className="rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] shadow-[var(--tf-pilot-shadow)] p-6"
     >
-      <h3 className="text-xl font-semibold text-white">
+      <h3 className="text-xl font-semibold text-[color:var(--tf-pilot-navy)]">
         Register inbound
       </h3>
-      <p className="mt-1 text-sm text-slate-400">
+      <p className="mt-1 text-sm text-[color:var(--tf-pilot-muted)]">
         Record a merchandise receipt in a TrackFlow warehouse.
       </p>
 
@@ -303,7 +303,7 @@ export function InboundStockForm({
       <div className="mt-6">
         <label
           htmlFor="sku-select"
-          className="block text-sm font-medium text-slate-300"
+          className="block text-sm font-medium text-[color:var(--tf-pilot-muted)]"
         >
           SKU / Product
         </label>
@@ -316,27 +316,27 @@ export function InboundStockForm({
             setUserInteracted(true);
             clearError("sku");
           }}
-          className={`mt-1.5 block w-full rounded-lg border bg-slate-800 px-3 py-2.5 text-sm text-white transition-colors focus:outline-none focus:ring-2 ${
+          className={`mt-1.5 block w-full rounded-lg border bg-[var(--tf-pilot-surface)] px-3 py-2.5 text-sm text-[color:var(--tf-pilot-navy)] transition-colors focus:outline-none focus:ring-2 ${
             errors.sku
               ? "border-rose-500/50 focus:ring-rose-500/40"
-              : "border-white/10 focus:border-cyan-500/50 focus:ring-cyan-500/40"
+              : "border-[color:var(--tf-pilot-control-line)] focus:border-cyan-700 focus:ring-cyan-500/40"
           }`}
         >
-          <option value="" className="bg-slate-800 text-slate-400">
+          <option value="" className="bg-[var(--tf-pilot-subtle)] text-[color:var(--tf-pilot-muted)]">
             Select a product…
           </option>
           {products.map((p) => (
             <option
               key={p.id}
               value={p.id}
-              className="bg-slate-800 text-white"
+              className="bg-[var(--tf-pilot-subtle)] text-[color:var(--tf-pilot-navy)]"
             >
               {p.name} — {p.sku} — {p.warehouse}
             </option>
           ))}
         </select>
         {errors.sku && (
-          <p className="mt-1 text-xs text-rose-300">{errors.sku}</p>
+          <p className="mt-1 text-xs text-rose-800">{errors.sku}</p>
         )}
       </div>
 
@@ -344,7 +344,7 @@ export function InboundStockForm({
       <div className="mt-5">
         <label
           htmlFor="inbound-quantity"
-          className="block text-sm font-medium text-slate-300"
+          className="block text-sm font-medium text-[color:var(--tf-pilot-muted)]"
         >
           Quantity
         </label>
@@ -359,14 +359,14 @@ export function InboundStockForm({
             clearError("quantity");
           }}
           placeholder="e.g. 50"
-          className={`mt-1.5 block w-full rounded-lg border bg-slate-800 px-3 py-2.5 text-sm text-white transition-colors placeholder:text-slate-500 focus:outline-none focus:ring-2 ${
+          className={`mt-1.5 block w-full rounded-lg border bg-[var(--tf-pilot-surface)] px-3 py-2.5 text-sm text-[color:var(--tf-pilot-navy)] transition-colors placeholder:text-[color:var(--tf-pilot-muted)] focus:outline-none focus:ring-2 ${
             errors.quantity
               ? "border-rose-500/50 focus:ring-rose-500/40"
-              : "border-white/10 focus:border-cyan-500/50 focus:ring-cyan-500/40"
+              : "border-[color:var(--tf-pilot-control-line)] focus:border-cyan-700 focus:ring-cyan-500/40"
           }`}
         />
         {errors.quantity && (
-          <p className="mt-1 text-xs text-rose-300">{errors.quantity}</p>
+          <p className="mt-1 text-xs text-rose-800">{errors.quantity}</p>
         )}
       </div>
 
@@ -374,7 +374,7 @@ export function InboundStockForm({
       <div className="mt-5">
         <label
           htmlFor="inbound-reference"
-          className="block text-sm font-medium text-slate-300"
+          className="block text-sm font-medium text-[color:var(--tf-pilot-muted)]"
         >
           Reference
         </label>
@@ -387,32 +387,32 @@ export function InboundStockForm({
             clearError("reference");
           }}
           placeholder="e.g. PO-2024-0098"
-          className={`mt-1.5 block w-full rounded-lg border bg-slate-800 px-3 py-2.5 text-sm text-white transition-colors placeholder:text-slate-500 focus:outline-none focus:ring-2 ${
+          className={`mt-1.5 block w-full rounded-lg border bg-[var(--tf-pilot-surface)] px-3 py-2.5 text-sm text-[color:var(--tf-pilot-navy)] transition-colors placeholder:text-[color:var(--tf-pilot-muted)] focus:outline-none focus:ring-2 ${
             errors.reference
               ? "border-rose-500/50 focus:ring-rose-500/40"
-              : "border-white/10 focus:border-cyan-500/50 focus:ring-cyan-500/40"
+              : "border-[color:var(--tf-pilot-control-line)] focus:border-cyan-700 focus:ring-cyan-500/40"
           }`}
         />
         {errors.reference && (
-          <p className="mt-1 text-xs text-rose-300">{errors.reference}</p>
+          <p className="mt-1 text-xs text-rose-800">{errors.reference}</p>
         )}
       </div>
 
       {/* ── Warehouse (read-only, derived from SKU) ─────────── */}
       <div className="mt-5">
-        <label className="block text-sm font-medium text-slate-300">
+        <label className="block text-sm font-medium text-[color:var(--tf-pilot-muted)]">
           Warehouse
         </label>
-        <div className="mt-1.5 flex items-center gap-3 rounded-lg border border-white/10 bg-slate-800/60 px-3 py-2.5 text-sm">
+        <div className="mt-1.5 flex items-center gap-3 rounded-lg border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-subtle)] px-3 py-2.5 text-sm">
           {warehouse ? (
             <>
-              <span className="font-semibold text-white">{warehouse}</span>
-              <span className="text-slate-500">
+              <span className="font-semibold text-[color:var(--tf-pilot-navy)]">{warehouse}</span>
+              <span className="text-[color:var(--tf-pilot-muted)]">
                 {warehouse === "LA" ? "— Los Angeles" : "— Zaragoza"}
               </span>
             </>
           ) : (
-            <span className="text-slate-500">
+            <span className="text-[color:var(--tf-pilot-muted)]">
               Select a SKU to see its warehouse.
             </span>
           )}
@@ -420,15 +420,15 @@ export function InboundStockForm({
       </div>
 
       {/* ── Submit ─────────────────────────────────────────── */}
-      <div className="mt-8 flex items-center justify-between gap-4 border-t border-white/10 pt-6">
+      <div className="mt-8 flex items-center justify-between gap-4 border-t border-[color:var(--tf-pilot-line)] pt-6">
         <div className="flex flex-col gap-1">
           {submitSuccess && (
-            <p className="text-sm font-medium text-emerald-300">
+            <p className="text-sm font-medium text-emerald-800">
               {submitSuccess}
             </p>
           )}
           {submitError && (
-            <p className="text-sm text-rose-300">
+            <p className="text-sm text-rose-800">
               {submitError}
             </p>
           )}
@@ -437,10 +437,10 @@ export function InboundStockForm({
         <button
           type="submit"
           disabled={isSubmitting}
-          className={`ml-auto rounded-lg px-5 py-2.5 text-sm font-semibold text-white shadow transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500/50 ${
+          className={`ml-auto rounded-lg px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500/50 ${
             isSubmitting
-              ? "cursor-not-allowed bg-cyan-600/50"
-              : "bg-cyan-600 hover:bg-cyan-500"
+              ? "cursor-not-allowed bg-slate-500"
+              : "bg-[var(--tf-pilot-navy)] hover:bg-slate-700"
           }`}
         >
           {isSubmitting ? "Registering…" : "Register inbound"}

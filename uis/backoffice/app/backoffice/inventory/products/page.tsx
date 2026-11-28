@@ -21,7 +21,7 @@
 "use client";
 
 import { AuthGuard } from "@/components/layout/AuthGuard";
-import { BackofficeHeader } from "@/components/layout/BackofficeHeader";
+import { PilotShell } from "@/components/layout/PilotShell";
 import { ProductList } from "@/components/inventory/ProductList";
 import { getInventoryProducts } from "@/lib/inventoryApi";
 import type { SKUResponse } from "@/types/inventory";
@@ -40,28 +40,25 @@ export default function InventoryProductsPage() {
 
   return (
     <AuthGuard>
-      <div className="min-h-screen">
-        <BackofficeHeader />
-        <main className="mx-auto max-w-7xl px-6 py-10">
-          <header className="mb-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-cyan-300">
-              TrackFlow Internal
-            </p>
-            <h2 className="mt-2 text-2xl font-bold text-white">
-              Inventory Products
-            </h2>
-            <p className="mt-1 text-sm text-slate-400">
-              Overview of all registered SKUs and their current stock.
-            </p>
-          </header>
+      <PilotShell>
+        <header className="mb-6">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--tf-pilot-accent)]">
+            TrackFlow Internal
+          </p>
+          <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl text-[color:var(--tf-pilot-navy)]">
+            Inventory Products
+          </h2>
+          <p className="mt-1 text-sm text-[color:var(--tf-pilot-muted)]">
+            Overview of all registered SKUs and their current stock.
+          </p>
+        </header>
 
-          <ProductList
-            products={products}
-            isLoading={isLoading}
-            errorMessage={loadError}
-          />
-        </main>
-      </div>
+        <ProductList
+          products={products}
+          isLoading={isLoading}
+          errorMessage={loadError}
+        />
+      </PilotShell>
     </AuthGuard>
   );
 }
