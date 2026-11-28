@@ -40,16 +40,16 @@ const STOCK_BADGE: Record<
   { container: string; text: string }
 > = {
   healthy: {
-    container: "border-emerald-500/30 bg-emerald-500/15",
-    text: "text-emerald-200",
+    container: "border-emerald-500/30 bg-emerald-50",
+    text: "text-emerald-800",
   },
   low: {
-    container: "border-amber-500/30 bg-amber-500/15",
-    text: "text-amber-200",
+    container: "border-amber-500/30 bg-amber-50",
+    text: "text-amber-900",
   },
   critical: {
-    container: "border-rose-500/30 bg-rose-500/15",
-    text: "text-rose-200",
+    container: "border-rose-500/30 bg-rose-50",
+    text: "text-rose-800",
   },
 };
 
@@ -81,14 +81,14 @@ export function ProductList({
   // ── 1. Loading ──────────────────────────────────────────────────
   if (isLoading) {
     return (
-      <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-6">
+      <section className="rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] shadow-[var(--tf-pilot-shadow)] p-6">
         <div className="animate-pulse space-y-4">
-          <div className="h-5 w-48 rounded bg-slate-700" />
-          <div className="h-10 w-full rounded bg-slate-800" />
-          <div className="h-10 w-full rounded bg-slate-800" />
-          <div className="h-10 w-full rounded bg-slate-800" />
+          <div className="h-5 w-48 rounded bg-slate-200" />
+          <div className="h-10 w-full rounded bg-[var(--tf-pilot-subtle)]" />
+          <div className="h-10 w-full rounded bg-[var(--tf-pilot-subtle)]" />
+          <div className="h-10 w-full rounded bg-[var(--tf-pilot-subtle)]" />
         </div>
-        <p className="mt-3 text-sm text-slate-400">Loading products…</p>
+        <p className="mt-3 text-sm text-[color:var(--tf-pilot-muted)]">Loading products…</p>
       </section>
     );
   }
@@ -96,11 +96,11 @@ export function ProductList({
   // ── 2. Error ────────────────────────────────────────────────────
   if (errorMessage) {
     return (
-      <section className="rounded-2xl border border-rose-800/30 bg-rose-950/30 p-6">
-        <h3 className="text-base font-semibold text-rose-200">
+      <section className="rounded-2xl border border-rose-800/30 bg-rose-50 p-6">
+        <h3 className="text-base font-semibold text-rose-800">
           Could not load products
         </h3>
-        <p className="mt-2 text-sm text-rose-300">{errorMessage}</p>
+        <p className="mt-2 text-sm text-rose-800">{errorMessage}</p>
       </section>
     );
   }
@@ -108,9 +108,9 @@ export function ProductList({
   // ── 3. Empty ────────────────────────────────────────────────────
   if (products.length === 0) {
     return (
-      <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-6">
-        <h3 className="text-lg font-semibold text-white">Products</h3>
-        <p className="mt-2 text-sm text-slate-400">
+      <section className="rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] shadow-[var(--tf-pilot-shadow)] p-6">
+        <h3 className="text-lg font-semibold text-[color:var(--tf-pilot-navy)]">Products</h3>
+        <p className="mt-2 text-sm text-[color:var(--tf-pilot-muted)]">
           No SKUs are currently registered.
         </p>
       </section>
@@ -119,24 +119,24 @@ export function ProductList({
 
   // ── 4. Success ──────────────────────────────────────────────────
   return (
-    <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-6">
+    <section className="rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] shadow-[var(--tf-pilot-shadow)] p-6">
       <div className="flex items-center justify-between gap-4">
-        <h3 className="text-xl font-semibold text-white">Products</h3>
-        <span className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-xs font-medium text-cyan-100">
+        <h3 className="text-xl font-semibold text-[color:var(--tf-pilot-navy)]">Products</h3>
+        <span className="rounded-full border border-cyan-400/30 bg-cyan-50 px-3 py-1 text-xs font-medium text-[color:var(--tf-pilot-accent)]">
           {products.length} SKUs
         </span>
       </div>
 
       <div className="mt-5 overflow-x-auto">
-        <table className="w-full text-left text-sm">
+        <table className="w-full min-w-max text-left text-sm">
           <thead>
-            <tr className="border-b border-white/10 text-xs uppercase tracking-[0.12em] text-slate-400">
-              <th className="py-3 pr-4 font-medium">Product</th>
-              <th className="py-3 pr-4 font-medium">SKU</th>
-              <th className="py-3 pr-4 font-medium">Client</th>
-              <th className="py-3 pr-4 font-medium">Category</th>
-              <th className="py-3 pr-4 font-medium">Warehouse</th>
-              <th className="py-3 pr-4 font-medium">Stock</th>
+            <tr className="border-b border-[color:var(--tf-pilot-line)] text-xs uppercase tracking-[0.12em] text-[color:var(--tf-pilot-muted)]">
+              <th className="py-2.5 pr-4 font-medium">Product</th>
+              <th className="py-2.5 pr-4 font-medium">SKU</th>
+              <th className="py-2.5 pr-4 font-medium">Client</th>
+              <th className="py-2.5 pr-4 font-medium">Category</th>
+              <th className="py-2.5 pr-4 font-medium">Warehouse</th>
+              <th className="py-2.5 pr-4 font-medium">Stock</th>
               <th className="py-3 text-right font-medium">Actions</th>
             </tr>
           </thead>
@@ -147,22 +147,22 @@ export function ProductList({
               return (
                 <tr
                   key={product.id}
-                  className="border-b border-white/5 transition-colors hover:bg-slate-800/40"
+                  className="border-b border-[color:var(--tf-pilot-line)] transition-colors hover:bg-slate-50"
                 >
-                  <td className="py-3 pr-4 text-white">{product.name}</td>
-                  <td className="py-3 pr-4 font-mono text-slate-300">
+                  <td className="py-2.5 pr-4 text-[color:var(--tf-pilot-navy)]">{product.name}</td>
+                  <td className="py-2.5 pr-4 font-mono text-[color:var(--tf-pilot-muted)]">
                     {product.sku}
                   </td>
-                  <td className="py-3 pr-4 text-slate-300">
+                  <td className="py-2.5 pr-4 text-[color:var(--tf-pilot-muted)]">
                     {product.client_name}
                   </td>
-                  <td className="py-3 pr-4 text-slate-300">
+                  <td className="py-2.5 pr-4 text-[color:var(--tf-pilot-muted)]">
                     {product.category}
                   </td>
-                  <td className="py-3 pr-4 text-slate-300">
+                  <td className="py-2.5 pr-4 text-[color:var(--tf-pilot-muted)]">
                     {product.warehouse}
                   </td>
-                  <td className="py-3 pr-4">
+                  <td className="py-2.5 pr-4">
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${badge.container} ${badge.text}`}
                     >
@@ -174,13 +174,13 @@ export function ProductList({
                     <div className="flex justify-end gap-2">
                       <Link
                         href={`/backoffice/inventory/orders/inbound?sku_id=${product.id}`}
-                        className="rounded-md border border-cyan-600/40 bg-cyan-600/20 px-3 py-1.5 text-xs font-medium text-cyan-200 transition-colors hover:bg-cyan-600/30 hover:text-cyan-100"
+                        className="rounded-md border border-cyan-600/40 bg-cyan-50 px-3 py-1.5 text-xs font-medium text-[color:var(--tf-pilot-accent)] transition-colors hover:bg-cyan-100 hover:text-[color:var(--tf-pilot-accent)]"
                       >
                         Register inbound
                       </Link>
                       <Link
                         href={`/backoffice/inventory/orders/outbound?sku_id=${product.id}`}
-                        className="rounded-md border border-slate-500/40 bg-slate-800/50 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700/60 hover:text-white"
+                        className="rounded-md border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-medium text-[color:var(--tf-pilot-ink)] transition-colors hover:bg-slate-200 hover:text-[color:var(--tf-pilot-navy)]"
                       >
                         Register outbound
                       </Link>

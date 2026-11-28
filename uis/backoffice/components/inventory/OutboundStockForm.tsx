@@ -50,16 +50,16 @@ const STOCK_LABEL: Record<StockLevel, string> = {
 
 const STOCK_BADGE: Record<StockLevel, { container: string; text: string }> = {
   healthy: {
-    container: "border-emerald-500/30 bg-emerald-500/15",
-    text: "text-emerald-200",
+    container: "border-emerald-500/30 bg-emerald-50",
+    text: "text-emerald-800",
   },
   low: {
-    container: "border-amber-500/30 bg-amber-500/15",
-    text: "text-amber-200",
+    container: "border-amber-500/30 bg-amber-50",
+    text: "text-amber-900",
   },
   critical: {
-    container: "border-rose-500/30 bg-rose-500/15",
-    text: "text-rose-200",
+    container: "border-rose-500/30 bg-rose-50",
+    text: "text-rose-800",
   },
 };
 
@@ -410,15 +410,15 @@ export function OutboundStockForm({
   /* Render: loading */
   if (isLoading) {
     return (
-      <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-6">
+      <section className="rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] shadow-[var(--tf-pilot-shadow)] p-6">
         <div className="animate-pulse space-y-4">
-          <div className="h-5 w-48 rounded bg-slate-700" />
-          <div className="h-10 w-full rounded bg-slate-800" />
-          <div className="h-10 w-full rounded bg-slate-800" />
-          <div className="h-10 w-full rounded bg-slate-800" />
-          <div className="h-10 w-full rounded bg-slate-800" />
+          <div className="h-5 w-48 rounded bg-slate-200" />
+          <div className="h-10 w-full rounded bg-[var(--tf-pilot-subtle)]" />
+          <div className="h-10 w-full rounded bg-[var(--tf-pilot-subtle)]" />
+          <div className="h-10 w-full rounded bg-[var(--tf-pilot-subtle)]" />
+          <div className="h-10 w-full rounded bg-[var(--tf-pilot-subtle)]" />
         </div>
-        <p className="mt-3 text-sm text-slate-400">Loading products…</p>
+        <p className="mt-3 text-sm text-[color:var(--tf-pilot-muted)]">Loading products…</p>
       </section>
     );
   }
@@ -426,9 +426,9 @@ export function OutboundStockForm({
   /* Render: error */
   if (errorMessage) {
     return (
-      <section className="rounded-2xl border border-rose-800/30 bg-rose-950/30 p-6">
-        <h3 className="text-base font-semibold text-rose-200">Could not load products</h3>
-        <p className="mt-2 text-sm text-rose-300">{errorMessage}</p>
+      <section className="rounded-2xl border border-rose-800/30 bg-rose-50 p-6">
+        <h3 className="text-base font-semibold text-rose-800">Could not load products</h3>
+        <p className="mt-2 text-sm text-rose-800">{errorMessage}</p>
       </section>
     );
   }
@@ -436,9 +436,9 @@ export function OutboundStockForm({
   /* Render: empty */
   if (products.length === 0) {
     return (
-      <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-6">
-        <h3 className="text-lg font-semibold text-white">Register outbound</h3>
-        <p className="mt-2 text-sm text-slate-400">
+      <section className="rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] shadow-[var(--tf-pilot-shadow)] p-6">
+        <h3 className="text-lg font-semibold text-[color:var(--tf-pilot-navy)]">Register outbound</h3>
+        <p className="mt-2 text-sm text-[color:var(--tf-pilot-muted)]">
           No SKUs are currently registered.  An outbound movement cannot be recorded.
         </p>
       </section>
@@ -450,10 +450,10 @@ export function OutboundStockForm({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="rounded-2xl border border-white/10 bg-slate-900/70 p-6"
+      className="rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] shadow-[var(--tf-pilot-shadow)] p-6"
     >
-      <h3 className="text-xl font-semibold text-white">Register outbound</h3>
-      <p className="mt-1 text-sm text-slate-400">
+      <h3 className="text-xl font-semibold text-[color:var(--tf-pilot-navy)]">Register outbound</h3>
+      <p className="mt-1 text-sm text-[color:var(--tf-pilot-muted)]">
         Record a stock exit from a TrackFlow warehouse.
       </p>
 
@@ -461,7 +461,7 @@ export function OutboundStockForm({
       <div className="mt-6">
         <label
           htmlFor="outbound-sku-select"
-          className="block text-sm font-medium text-slate-300"
+          className="block text-sm font-medium text-[color:var(--tf-pilot-muted)]"
         >
           SKU / Product
         </label>
@@ -477,41 +477,41 @@ export function OutboundStockForm({
             clearFeedback();
           }}
           disabled={isSubmitting}
-          className={`mt-1.5 block w-full rounded-lg border bg-slate-800 px-3 py-2.5 text-sm text-white transition-colors focus:outline-none focus:ring-2 ${
+          className={`mt-1.5 block w-full rounded-lg border bg-[var(--tf-pilot-surface)] px-3 py-2.5 text-sm text-[color:var(--tf-pilot-navy)] transition-colors focus:outline-none focus:ring-2 ${
             errors.sku
               ? "border-rose-500/50 focus:ring-rose-500/40"
-              : "border-white/10 focus:border-cyan-500/50 focus:ring-cyan-500/40"
+              : "border-[color:var(--tf-pilot-control-line)] focus:border-cyan-700 focus:ring-cyan-500/40"
           }`}
         >
-          <option value="" className="bg-slate-800 text-slate-400">
+          <option value="" className="bg-[var(--tf-pilot-subtle)] text-[color:var(--tf-pilot-muted)]">
             Select a product…
           </option>
           {products.map((p) => (
             <option
               key={p.id}
               value={p.id}
-              className="bg-slate-800 text-white"
+              className="bg-[var(--tf-pilot-subtle)] text-[color:var(--tf-pilot-navy)]"
             >
               {p.name} — {p.sku} — {p.warehouse}
             </option>
           ))}
         </select>
         {errors.sku && (
-          <p className="mt-1 text-xs text-rose-300">{errors.sku}</p>
+          <p className="mt-1 text-xs text-rose-800">{errors.sku}</p>
         )}
       </div>
 
       {/* Stock available — CRITICAL */}
       {selectedProduct && (
-        <div className="mt-5 rounded-lg border border-slate-700/50 bg-slate-800/50 px-4 py-3">
-          <p className="text-xs font-medium uppercase tracking-[0.1em] text-slate-400">
+        <div className="mt-5 rounded-lg border border-[color:var(--tf-pilot-line)] bg-slate-50 px-4 py-3">
+          <p className="text-xs font-medium uppercase tracking-[0.1em] text-[color:var(--tf-pilot-muted)]">
             Available stock
           </p>
           <div className="mt-1 flex items-center gap-3">
-            <span className="text-2xl font-bold text-white">
+            <span className="text-2xl font-bold text-[color:var(--tf-pilot-navy)]">
               {selectedProduct.current_stock}
             </span>
-            <span className="text-sm text-slate-400">units</span>
+            <span className="text-sm text-[color:var(--tf-pilot-muted)]">units</span>
             {(() => {
               const level = getStockLevel(selectedProduct.current_stock);
               const badge = STOCK_BADGE[level];
@@ -531,7 +531,7 @@ export function OutboundStockForm({
       <div className="mt-5">
         <label
           htmlFor="outbound-quantity"
-          className="block text-sm font-medium text-slate-300"
+          className="block text-sm font-medium text-[color:var(--tf-pilot-muted)]"
         >
           Quantity
         </label>
@@ -548,18 +548,18 @@ export function OutboundStockForm({
           }}
           placeholder="e.g. 10"
           disabled={!selectedProduct || isSubmitting}
-          className={`mt-1.5 block w-full rounded-lg border bg-slate-800 px-3 py-2.5 text-sm text-white transition-colors placeholder:text-slate-500 focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+          className={`mt-1.5 block w-full rounded-lg border bg-[var(--tf-pilot-surface)] px-3 py-2.5 text-sm text-[color:var(--tf-pilot-navy)] transition-colors placeholder:text-[color:var(--tf-pilot-muted)] focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50 ${
             errors.quantity
               ? "border-rose-500/50 focus:ring-rose-500/40"
-              : "border-white/10 focus:border-cyan-500/50 focus:ring-cyan-500/40"
+              : "border-[color:var(--tf-pilot-control-line)] focus:border-cyan-700 focus:ring-cyan-500/40"
           }`}
         />
         {errors.quantity && (
-          <p className="mt-1 text-xs text-rose-300">{errors.quantity}</p>
+          <p className="mt-1 text-xs text-rose-800">{errors.quantity}</p>
         )}
         {/* Stock warning (non-error informational) */}
         {!errors.quantity && getStockWarning(quantity, currentStock) && (
-          <p className="mt-1 text-xs text-amber-300">
+          <p className="mt-1 text-xs text-amber-900">
             {getStockWarning(quantity, currentStock)}
           </p>
         )}
@@ -567,7 +567,7 @@ export function OutboundStockForm({
 
       {/* Exit type */}
       <div className="mt-5">
-        <label className="block text-sm font-medium text-slate-300">
+        <label className="block text-sm font-medium text-[color:var(--tf-pilot-muted)]">
           Exit type
         </label>
         <div className="mt-1.5 flex gap-4">
@@ -581,7 +581,7 @@ export function OutboundStockForm({
               disabled={isSubmitting}
               className="accent-cyan-500"
             />
-            <span className="text-sm text-white">Dispatch</span>
+            <span className="text-sm text-[color:var(--tf-pilot-navy)]">Dispatch</span>
           </label>
           <label className="flex items-center gap-2 cursor-pointer">
             <input
@@ -593,11 +593,11 @@ export function OutboundStockForm({
               disabled={isSubmitting}
               className="accent-cyan-500"
             />
-            <span className="text-sm text-white">Loss</span>
+            <span className="text-sm text-[color:var(--tf-pilot-navy)]">Loss</span>
           </label>
         </div>
         {errors.exit_type && (
-          <p className="mt-1 text-xs text-rose-300">{errors.exit_type}</p>
+          <p className="mt-1 text-xs text-rose-800">{errors.exit_type}</p>
         )}
       </div>
 
@@ -606,7 +606,7 @@ export function OutboundStockForm({
         <div className="mt-5">
           <label
             htmlFor="outbound-tracking"
-            className="block text-sm font-medium text-slate-300"
+            className="block text-sm font-medium text-[color:var(--tf-pilot-muted)]"
           >
             Tracking number
           </label>
@@ -621,33 +621,33 @@ export function OutboundStockForm({
             }}
             disabled={isSubmitting}
             placeholder="e.g. TRK-2024-12345"
-            className={`mt-1.5 block w-full rounded-lg border bg-slate-800 px-3 py-2.5 text-sm text-white transition-colors placeholder:text-slate-500 focus:outline-none focus:ring-2 ${
+            className={`mt-1.5 block w-full rounded-lg border bg-[var(--tf-pilot-surface)] px-3 py-2.5 text-sm text-[color:var(--tf-pilot-navy)] transition-colors placeholder:text-[color:var(--tf-pilot-muted)] focus:outline-none focus:ring-2 ${
               errors.tracking_number
                 ? "border-rose-500/50 focus:ring-rose-500/40"
-                : "border-white/10 focus:border-cyan-500/50 focus:ring-cyan-500/40"
+                : "border-[color:var(--tf-pilot-control-line)] focus:border-cyan-700 focus:ring-cyan-500/40"
             }`}
           />
           {errors.tracking_number && (
-            <p className="mt-1 text-xs text-rose-300">{errors.tracking_number}</p>
+            <p className="mt-1 text-xs text-rose-800">{errors.tracking_number}</p>
           )}
         </div>
       )}
 
       {/* Warehouse (read-only, derived from SKU) */}
       <div className="mt-5">
-        <label className="block text-sm font-medium text-slate-300">
+        <label className="block text-sm font-medium text-[color:var(--tf-pilot-muted)]">
           Warehouse
         </label>
-        <div className="mt-1.5 flex items-center gap-3 rounded-lg border border-white/10 bg-slate-800/60 px-3 py-2.5 text-sm">
+        <div className="mt-1.5 flex items-center gap-3 rounded-lg border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-subtle)] px-3 py-2.5 text-sm">
           {warehouse ? (
             <>
-              <span className="font-semibold text-white">{warehouse}</span>
-              <span className="text-slate-500">
+              <span className="font-semibold text-[color:var(--tf-pilot-navy)]">{warehouse}</span>
+              <span className="text-[color:var(--tf-pilot-muted)]">
                 {warehouse === "LA" ? "— Los Angeles" : "— Zaragoza"}
               </span>
             </>
           ) : (
-            <span className="text-slate-500">
+            <span className="text-[color:var(--tf-pilot-muted)]">
               Select a SKU to see its warehouse.
             </span>
           )}
@@ -656,52 +656,52 @@ export function OutboundStockForm({
 
       {/* Submit / operation result */}
       {pendingReview && (
-        <section className="mt-6 rounded-lg border border-cyan-500/40 bg-cyan-950/30 p-4">
-          <h4 className="text-sm font-semibold text-cyan-100">Review dispatch</h4>
+        <section className="mt-6 rounded-lg border border-cyan-500/40 bg-cyan-50 p-4">
+          <h4 className="text-sm font-semibold text-[color:var(--tf-pilot-accent)]">Review dispatch</h4>
           <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
-            <dt className="text-slate-400">Product</dt>
-            <dd className="text-right text-white">{selectedProduct?.name ?? pendingReview.payload.sku_id}</dd>
-            <dt className="text-slate-400">Quantity</dt>
-            <dd className="text-right text-white">{pendingReview.review.summary.total_quantity}</dd>
-            <dt className="text-slate-400">Warehouse</dt>
-            <dd className="text-right text-white">{pendingReview.review.summary.warehouse}</dd>
-            <dt className="text-slate-400">Tracking</dt>
-            <dd className="text-right text-white">{pendingReview.payload.tracking_number}</dd>
+            <dt className="text-[color:var(--tf-pilot-muted)]">Product</dt>
+            <dd className="text-right text-[color:var(--tf-pilot-navy)]">{selectedProduct?.name ?? pendingReview.payload.sku_id}</dd>
+            <dt className="text-[color:var(--tf-pilot-muted)]">Quantity</dt>
+            <dd className="text-right text-[color:var(--tf-pilot-navy)]">{pendingReview.review.summary.total_quantity}</dd>
+            <dt className="text-[color:var(--tf-pilot-muted)]">Warehouse</dt>
+            <dd className="text-right text-[color:var(--tf-pilot-navy)]">{pendingReview.review.summary.warehouse}</dd>
+            <dt className="text-[color:var(--tf-pilot-muted)]">Tracking</dt>
+            <dd className="text-right text-[color:var(--tf-pilot-navy)]">{pendingReview.payload.tracking_number}</dd>
           </dl>
-          <p className="mt-3 text-xs text-slate-400">
+          <p className="mt-3 text-xs text-[color:var(--tf-pilot-muted)]">
             Confirming records the stock exit. This is your confirmation as the authorized operator, not an independent approval.
           </p>
           <button
             type="button"
             onClick={handleConfirmDispatch}
             disabled={isSubmitting}
-            className="mt-4 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-semibold text-white hover:bg-cyan-500 disabled:opacity-50"
+            className="mt-4 rounded-lg bg-[var(--tf-pilot-navy)] px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-50"
           >
             {isSubmitting ? "Confirming…" : "Confirm dispatch"}
           </button>
         </section>
       )}
 
-      <div className="mt-8 flex items-center justify-between gap-4 border-t border-white/10 pt-6">
+      <div className="mt-8 flex items-center justify-between gap-4 border-t border-[color:var(--tf-pilot-line)] pt-6">
         <div className="flex flex-col gap-1">
           {submitSuccess && (
-            <p className="text-sm font-medium text-emerald-300">{submitSuccess}</p>
+            <p className="text-sm font-medium text-emerald-800">{submitSuccess}</p>
           )}
           {submitError && (
-            <p className="text-sm text-rose-300">{submitError}</p>
+            <p className="text-sm text-rose-800">{submitError}</p>
           )}
           {refreshWarning && (
-            <p className="text-sm text-amber-300">{refreshWarning}</p>
+            <p className="text-sm text-amber-900">{refreshWarning}</p>
           )}
         </div>
 
         <button
           type="submit"
           disabled={isSubmitting}
-          className={`ml-auto rounded-lg px-5 py-2.5 text-sm font-semibold text-white shadow transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500/50 ${
+          className={`ml-auto rounded-lg px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500/50 ${
             isSubmitting
-              ? "cursor-not-allowed bg-cyan-600/50"
-              : "bg-cyan-600 hover:bg-cyan-500"
+              ? "cursor-not-allowed bg-slate-500"
+              : "bg-[var(--tf-pilot-navy)] hover:bg-slate-700"
           }`}
         >
           {isSubmitting

@@ -1,5 +1,7 @@
 "use client";
 
+import controls from "@/components/layout/PilotControls.module.css";
+import { supplierCategoryLabel, supplierStatusLabel } from "@/components/suppliers/supplierLabels";
 import { useMemo, useState } from "react";
 import type { Supplier } from "@/types/suppliers";
 
@@ -74,39 +76,39 @@ export function SupplierList({
 
   if (isLoading) {
     return (
-      <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-6">
-        <p className="text-sm text-slate-300">Loading suppliers...</p>
+      <section className="rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] p-6 shadow-[var(--tf-pilot-shadow)]">
+        <p className="text-sm text-[color:var(--tf-pilot-muted)]">Loading suppliers...</p>
       </section>
     );
   }
 
   if (errorMessage) {
     return (
-      <section className="rounded-2xl border border-rose-800/30 bg-rose-950/30 p-6">
-        <p className="text-sm text-rose-300">{errorMessage}</p>
+      <section className="rounded-2xl border border-rose-800/30 bg-rose-50 p-6">
+        <p className="text-sm text-rose-800">{errorMessage}</p>
       </section>
     );
   }
 
   if (items.length === 0) {
     return (
-      <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-6">
-        <h3 className="text-lg font-semibold text-white">Suppliers</h3>
-        <p className="mt-2 text-sm text-slate-400">No suppliers found for the selected filters.</p>
+      <section className="rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] p-6 shadow-[var(--tf-pilot-shadow)]">
+        <h3 className="text-lg font-semibold text-[color:var(--tf-pilot-navy)]">Suppliers</h3>
+        <p className="mt-2 text-sm text-[color:var(--tf-pilot-muted)]">No suppliers found for the selected filters.</p>
       </section>
     );
   }
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-6">
+    <section className="rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] p-6 shadow-[var(--tf-pilot-shadow)]">
       <div className="flex items-center justify-between gap-4">
-        <h3 className="text-xl font-semibold text-white">Suppliers</h3>
-        <span className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-xs font-medium text-cyan-100">
+        <h3 className="text-xl font-semibold text-[color:var(--tf-pilot-navy)]">Suppliers</h3>
+        <span className="rounded-full border border-cyan-400/30 bg-cyan-50 px-3 py-1 text-xs font-medium text-[color:var(--tf-pilot-accent)]">
           {items.length} results
         </span>
       </div>
 
-      <div className="mt-5 space-y-4">
+      <div className="mt-4 space-y-3">
         {items.map((supplier) => {
           const rate = supplier.rate_per_shipment;
           const hasRate = typeof rate === "number" && supplier.currency != null;
@@ -120,57 +122,53 @@ export function SupplierList({
           return (
             <article
               key={supplier.id}
-              className="rounded-xl border border-white/8 bg-slate-950/50 p-4"
+              className="rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-subtle)] p-4"
             >
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <p className="text-lg font-semibold text-white">{supplier.name}</p>
-                  <p className="mt-1 text-sm text-slate-400">
+                  <p className="text-lg font-semibold text-[color:var(--tf-pilot-navy)]">{supplier.name}</p>
+                  <p className="mt-1 break-words text-sm text-[color:var(--tf-pilot-muted)]">
                     {supplier.country} · Updated {formatDate(supplier.updated_at)}
                   </p>
                 </div>
 
                 <span
-                  className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide ${
-                    supplier.status === "active"
-                      ? "border border-emerald-500/30 bg-emerald-500/15 text-emerald-200"
-                      : "border border-amber-500/30 bg-amber-500/15 text-amber-200"
-                  }`}
+                  className={supplier.status === "active" ? controls.positive : controls.caution}
                 >
-                  {supplier.status}
+                  {supplierStatusLabel[supplier.status]}
                 </span>
               </div>
 
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-3 flex flex-wrap gap-1.5">
                 {supplier.categories.map((category) => (
                   <span
                     key={`${supplier.id}-${category}`}
-                    className="rounded-full border border-white/15 bg-slate-900/80 px-2.5 py-1 text-xs text-slate-200"
+                    className={controls.chip}
                   >
-                    {category}
+                    {supplierCategoryLabel[category]}
                   </span>
                 ))}
               </div>
 
-              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-3 grid gap-x-4 gap-y-2 sm:grid-cols-2 xl:grid-cols-4">
                 {canManage && hasRate && <div>
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Rate per shipment</p>
+                  <p className="text-xs uppercase tracking-wide text-[color:var(--tf-pilot-muted)]">Rate per shipment</p>
                   {isEditingRate ? (
-                    <div className="mt-1 flex items-center gap-2">
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
                       <input
                         type="number"
                         min="0.01"
                         step="0.01"
                         value={rateInput}
                         onChange={(event) => setRateInput(event.target.value)}
-                        className="w-28 rounded-md border border-white/15 bg-slate-900/70 px-2 py-1 text-sm text-white"
+                        className={`${controls.field} max-w-28`}
                         disabled={isRowLocked}
                       />
                       <button
                         type="button"
                         onClick={() => saveRate(supplier.id)}
                         disabled={isRowLocked}
-                        className="rounded-md border border-cyan-600/40 bg-cyan-600/20 px-2 py-1 text-xs font-medium text-cyan-200 disabled:cursor-not-allowed disabled:opacity-50"
+                        className={controls.primary}
                       >
                         {isRateLoading ? "Saving..." : "Save"}
                       </button>
@@ -178,41 +176,41 @@ export function SupplierList({
                         type="button"
                         onClick={cancelEditRate}
                         disabled={isRowLocked}
-                        className="rounded-md border border-white/20 bg-slate-900/60 px-2 py-1 text-xs text-slate-300 disabled:cursor-not-allowed disabled:opacity-50"
+                        className={controls.ghost}
                       >
                         Cancel
                       </button>
                     </div>
                   ) : (
-                    <p className="mt-1 text-sm font-semibold text-white">
+                    <p className="mt-1 text-sm font-semibold text-[color:var(--tf-pilot-navy)]">
                       {formatAmount(rate)} {supplier.currency}
                     </p>
                   )}
                 </div>}
 
                 <div>
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Service zone</p>
-                  <p className="mt-1 text-sm text-slate-300">{supplier.service_zone ?? "-"}</p>
+                  <p className="text-xs uppercase tracking-wide text-[color:var(--tf-pilot-muted)]">Service zone</p>
+                  <p className="mt-1 break-words text-sm text-[color:var(--tf-pilot-muted)]">{supplier.service_zone ?? "-"}</p>
                 </div>
 
                 {canManage && "contact_email" in supplier && <div>
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Contact</p>
-                  <p className="mt-1 text-sm text-slate-300">{supplier.contact_email ?? "-"}</p>
+                  <p className="text-xs uppercase tracking-wide text-[color:var(--tf-pilot-muted)]">Contact</p>
+                  <p className="mt-1 break-words text-sm text-[color:var(--tf-pilot-muted)]">{supplier.contact_email ?? "-"}</p>
                 </div>}
 
                 {canManage && "notes" in supplier && <div>
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Notes</p>
-                  <p className="mt-1 line-clamp-2 text-sm text-slate-300">{supplier.notes ?? "-"}</p>
+                  <p className="text-xs uppercase tracking-wide text-[color:var(--tf-pilot-muted)]">Notes</p>
+                  <p className="mt-1 whitespace-pre-wrap break-words text-sm text-[color:var(--tf-pilot-muted)]">{supplier.notes ?? "-"}</p>
                 </div>}
               </div>
 
-              {canManage && <div className="mt-4 flex flex-wrap items-center gap-2">
+              {canManage && <div className="mt-3 flex flex-wrap items-center gap-2">
                 {hasRate && !isEditingRate && (
                   <button
                     type="button"
                     onClick={() => startEditRate(supplier)}
                     disabled={isRowLocked}
-                    className="rounded-lg border border-cyan-600/40 bg-cyan-600/20 px-3 py-1.5 text-xs font-medium text-cyan-200 transition hover:bg-cyan-600/30 disabled:cursor-not-allowed disabled:opacity-50"
+                    className={controls.secondary}
                   >
                     Edit rate
                   </button>
@@ -222,14 +220,14 @@ export function SupplierList({
                   type="button"
                   onClick={() => onToggleStatus(supplier)}
                   disabled={isRowLocked}
-                  className="rounded-lg border border-white/20 bg-slate-900/70 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                  className={controls.ghost}
                 >
                   {isStatusLoading ? "Updating..." : nextStatus === "suspended" ? "Suspend" : "Reactivate"}
                 </button>
               </div>}
 
               {canManage && rowError && (
-                <p className="mt-3 rounded-md border border-rose-800/30 bg-rose-950/30 px-2.5 py-2 text-xs text-rose-300">
+                <p className="mt-3 rounded-md border border-rose-800/30 bg-rose-50 px-2.5 py-2 text-xs text-rose-800">
                   {rowError}
                 </p>
               )}

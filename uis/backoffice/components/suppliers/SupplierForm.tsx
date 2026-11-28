@@ -1,5 +1,7 @@
 "use client";
 
+import controls from "@/components/layout/PilotControls.module.css";
+import { supplierCategoryLabel, supplierStatusLabel } from "@/components/suppliers/supplierLabels";
 import { useMemo, useState } from "react";
 import type { SupplierCategory, SupplierCreate, SupplierCountry, SupplierStatus } from "@/types/suppliers";
 import {
@@ -122,30 +124,30 @@ export function SupplierForm({ onCreate, isSubmitting, errorMessage }: Props) {
   };
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-6 shadow-[0_10px_40px_rgba(15,23,42,0.35)]">
-      <h3 className="text-xl font-semibold text-white">Register supplier</h3>
-      <p className="mt-1 text-sm text-slate-400">
+    <section className="rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] p-6 shadow-[var(--tf-pilot-shadow)]">
+      <h3 className="text-xl font-semibold text-[color:var(--tf-pilot-navy)]">Register supplier</h3>
+      <p className="mt-1 text-sm text-[color:var(--tf-pilot-muted)]">
         Add a new supplier for TrackFlow operations.
       </p>
 
-      <form className="mt-6 space-y-5" onSubmit={handleSubmit}>
+      <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
         <div className="grid gap-4 md:grid-cols-2">
-          <label className="space-y-2 text-sm text-slate-300">
+          <label className="space-y-1.5 text-sm font-medium text-[color:var(--tf-pilot-muted)]">
             <span>Name *</span>
             <input
               value={form.name}
               onChange={(event) => setField("name", event.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-slate-950/50 px-3 py-2 text-white outline-none transition focus:border-cyan-500"
+              className={controls.field}
               disabled={isSubmitting}
             />
           </label>
 
-          <label className="space-y-2 text-sm text-slate-300">
+          <label className="space-y-1.5 text-sm font-medium text-[color:var(--tf-pilot-muted)]">
             <span>Country *</span>
             <select
               value={form.country}
               onChange={(event) => setField("country", event.target.value as SupplierCountry)}
-              className="w-full rounded-lg border border-white/10 bg-slate-950/50 px-3 py-2 text-white outline-none transition focus:border-cyan-500"
+              className={controls.field}
               disabled={isSubmitting}
             >
               {SUPPLIER_COUNTRIES.map((country) => (
@@ -156,16 +158,16 @@ export function SupplierForm({ onCreate, isSubmitting, errorMessage }: Props) {
             </select>
           </label>
 
-          <label className="space-y-2 text-sm text-slate-300">
+          <label className="space-y-1.5 text-sm font-medium text-[color:var(--tf-pilot-muted)]">
             <span>Currency *</span>
             <input
               value={currency}
               readOnly
-              className="w-full rounded-lg border border-white/10 bg-slate-900/40 px-3 py-2 text-slate-300"
+              className={controls.field}
             />
           </label>
 
-          <label className="space-y-2 text-sm text-slate-300">
+          <label className="space-y-1.5 text-sm font-medium text-[color:var(--tf-pilot-muted)]">
             <span>Rate per shipment *</span>
             <input
               type="number"
@@ -173,12 +175,12 @@ export function SupplierForm({ onCreate, isSubmitting, errorMessage }: Props) {
               step="0.01"
               value={form.rate_per_shipment}
               onChange={(event) => setField("rate_per_shipment", event.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-slate-950/50 px-3 py-2 text-white outline-none transition focus:border-cyan-500"
+              className={controls.field}
               disabled={isSubmitting}
             />
           </label>
 
-          <label className="space-y-2 text-sm text-slate-300 md:col-span-2">
+          <label className="space-y-1.5 text-sm font-medium text-[color:var(--tf-pilot-muted)] md:col-span-2">
             <span>Status *</span>
             <div className="flex flex-wrap gap-3">
               {SUPPLIER_STATUSES.map((status) => {
@@ -189,76 +191,74 @@ export function SupplierForm({ onCreate, isSubmitting, errorMessage }: Props) {
                     key={status}
                     onClick={() => setField("status", status)}
                     disabled={isSubmitting}
-                    className={`rounded-lg border px-3 py-2 text-sm transition ${
-                      active
-                        ? "border-cyan-500/60 bg-cyan-500/20 text-cyan-200"
-                        : "border-white/15 bg-slate-950/40 text-slate-300 hover:text-white"
-                    }`}
+                    className={active ? controls.primary : controls.secondary}
+                    aria-pressed={active}
                   >
-                    {status}
+                    {supplierStatusLabel[status]}
                   </button>
                 );
               })}
             </div>
           </label>
 
-          <div className="space-y-2 text-sm text-slate-300 md:col-span-2">
+          <div className="space-y-1.5 text-sm font-medium text-[color:var(--tf-pilot-muted)] md:col-span-2">
             <span>Categories *</span>
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
               {SUPPLIER_CATEGORIES.map((category) => {
                 const checked = form.categories.includes(category);
                 return (
                   <label
                     key={category}
-                    className="flex items-center gap-2 rounded-lg border border-white/10 bg-slate-950/40 px-3 py-2"
+                    className={controls.checkChip}
                   >
                     <input
                       type="checkbox"
+                      className="accent-[var(--tf-pilot-accent)]"
                       checked={checked}
                       onChange={() => toggleCategory(category)}
                       disabled={isSubmitting}
                     />
-                    <span className="text-xs text-slate-200">{category}</span>
+                    <span className="text-xs text-[color:var(--tf-pilot-ink)]">{supplierCategoryLabel[category]}</span>
                   </label>
                 );
               })}
             </div>
           </div>
 
-          <label className="space-y-2 text-sm text-slate-300">
+          <label className="space-y-1.5 text-sm font-medium text-[color:var(--tf-pilot-muted)]">
             <span>Service zone</span>
             <input
               value={form.service_zone}
               onChange={(event) => setField("service_zone", event.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-slate-950/50 px-3 py-2 text-white outline-none transition focus:border-cyan-500"
+              className={controls.field}
               disabled={isSubmitting}
             />
           </label>
 
-          <label className="space-y-2 text-sm text-slate-300">
+          <label className="space-y-1.5 text-sm font-medium text-[color:var(--tf-pilot-muted)]">
             <span>Contact email</span>
             <input
               value={form.contact_email}
               onChange={(event) => setField("contact_email", event.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-slate-950/50 px-3 py-2 text-white outline-none transition focus:border-cyan-500"
+              className={controls.field}
               disabled={isSubmitting}
             />
           </label>
 
-          <label className="space-y-2 text-sm text-slate-300 md:col-span-2">
+          <label className="space-y-1.5 text-sm font-medium text-[color:var(--tf-pilot-muted)] md:col-span-2">
             <span>Notes</span>
             <textarea
               value={form.notes}
               onChange={(event) => setField("notes", event.target.value)}
               rows={3}
-              className="w-full rounded-lg border border-white/10 bg-slate-950/50 px-3 py-2 text-white outline-none transition focus:border-cyan-500"
+              className={controls.field}
               disabled={isSubmitting}
             />
           </label>
         </div>
 
         {(localError || errorMessage) && (
-          <p className="rounded-lg border border-rose-800/30 bg-rose-950/30 px-3 py-2 text-sm text-rose-300">
+          <p className="rounded-lg border border-rose-800/30 bg-rose-50 px-3 py-2 text-sm text-rose-800">
             {localError ?? errorMessage}
           </p>
         )}
@@ -266,11 +266,7 @@ export function SupplierForm({ onCreate, isSubmitting, errorMessage }: Props) {
         <button
           type="submit"
           disabled={isSubmitting}
-          className={`rounded-lg border px-5 py-2.5 text-sm font-medium shadow-sm transition ${
-            isSubmitting
-              ? "cursor-not-allowed border-cyan-800/40 bg-cyan-900/30 text-cyan-600"
-              : "cursor-pointer border-cyan-600/40 bg-cyan-600/20 text-cyan-300 hover:bg-cyan-600/30"
-          }`}
+          className={controls.primary}
         >
           {isSubmitting ? "Creating..." : "Create supplier"}
         </button>

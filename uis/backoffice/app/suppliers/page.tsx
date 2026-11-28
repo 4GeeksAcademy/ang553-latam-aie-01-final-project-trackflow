@@ -1,8 +1,10 @@
 "use client";
 
+import controls from "@/components/layout/PilotControls.module.css";
+import { supplierCategoryLabel } from "@/components/suppliers/supplierLabels";
 import { useCallback, useEffect, useState } from "react";
 import { AuthGuard } from "@/components/layout/AuthGuard";
-import { BackofficeHeader } from "@/components/layout/BackofficeHeader";
+import { PilotShell } from "@/components/layout/PilotShell";
 import { SupplierForm } from "@/components/suppliers/SupplierForm";
 import { SupplierList } from "@/components/suppliers/SupplierList";
 import { useAuth } from "@/lib/AuthContext";
@@ -140,31 +142,29 @@ function SupplierCatalog({ canManage }: { canManage: boolean }) {
   };
 
   return (
-    <div className="min-h-screen">
-      <BackofficeHeader />
-
-      <main className="mx-auto max-w-7xl space-y-8 px-6 py-10">
+    <PilotShell>
+      <div className="space-y-6">
         <section>
-          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-cyan-300">
+          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[color:var(--tf-pilot-accent)]">
             Supplier directory
           </p>
-          <h2 className="mt-3 text-3xl font-bold text-white">Suppliers</h2>
-          <p className="mt-3 max-w-3xl text-slate-300">
+          <h2 className="mt-2 text-3xl font-bold tracking-tight text-[color:var(--tf-pilot-navy)]">Suppliers</h2>
+          <p className="mt-3 max-w-3xl text-[color:var(--tf-pilot-muted)]">
             {canManage
               ? "Manage operational suppliers for TrackFlow, including onboarding, filtering, rate updates, and status changes."
               : "Browse TrackFlow suppliers by country and category."}
           </p>
         </section>
 
-        <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-6">
-          <h3 className="text-lg font-semibold text-white">Filters</h3>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <label className="space-y-2 text-sm text-slate-300">
+        <section className="rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] p-6 shadow-[var(--tf-pilot-shadow)]">
+          <h3 className="text-lg font-semibold text-[color:var(--tf-pilot-navy)]">Filters</h3>
+          <div className="mt-3 grid max-w-3xl gap-3 sm:grid-cols-2">
+            <label className="space-y-1.5 text-sm font-medium text-[color:var(--tf-pilot-muted)]">
               <span>Country</span>
               <select
                 value={countryFilter}
                 onChange={(event) => setCountryFilter(event.target.value as "all" | SupplierCountry)}
-                className="w-full rounded-lg border border-white/10 bg-slate-950/50 px-3 py-2 text-white outline-none transition focus:border-cyan-500"
+                className={controls.field}
               >
                 <option value="all">All countries</option>
                 <option value="USA">USA</option>
@@ -172,17 +172,17 @@ function SupplierCatalog({ canManage }: { canManage: boolean }) {
               </select>
             </label>
 
-            <label className="space-y-2 text-sm text-slate-300">
+            <label className="space-y-1.5 text-sm font-medium text-[color:var(--tf-pilot-muted)]">
               <span>Category</span>
               <select
                 value={categoryFilter}
                 onChange={(event) => setCategoryFilter(event.target.value as "all" | SupplierCategory)}
-                className="w-full rounded-lg border border-white/10 bg-slate-950/50 px-3 py-2 text-white outline-none transition focus:border-cyan-500"
+                className={controls.field}
               >
                 <option value="all">All categories</option>
                 {SUPPLIER_CATEGORIES.map((category) => (
                   <option key={category} value={category}>
-                    {category}
+                    {supplierCategoryLabel[category]}
                   </option>
                 ))}
               </select>
@@ -205,7 +205,7 @@ function SupplierCatalog({ canManage }: { canManage: boolean }) {
           onUpdateRate={handleUpdateRate}
           onToggleStatus={handleToggleStatus}
         />
-      </main>
-    </div>
+      </div>
+    </PilotShell>
   );
 }

@@ -1,0 +1,147 @@
+.secondary,
+.field,
+.dropZone {
+  --pilot-control-border: color-mix(in srgb, var(--tf-pilot-control-line) 88%, var(--tf-pilot-ink));
+}
+
+.primary,
+.secondary,
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  max-width: 100%;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 150ms, border-color 150ms;
+}
+
+.primary {
+  background: var(--tf-pilot-navy);
+  color: var(--tf-pilot-surface);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--tf-pilot-accent);
+}
+
+.secondary {
+  border-color: var(--pilot-control-border);
+  background: var(--tf-pilot-surface);
+  color: var(--tf-pilot-navy);
+}
+
+.secondary:hover:not(:disabled),
+.ghost:hover:not(:disabled) {
+  border-color: var(--tf-pilot-accent);
+  background: var(--tf-pilot-subtle);
+}
+
+.ghost {
+  color: var(--tf-pilot-accent);
+}
+
+.field {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  min-height: 2.5rem;
+  border: 1px solid var(--pilot-control-border);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--tf-pilot-surface);
+  color: var(--tf-pilot-navy);
+  font-size: 0.875rem;
+}
+
+.field::placeholder {
+  color: var(--tf-pilot-muted);
+  opacity: 1;
+}
+
+.field:read-only:not(select),
+.field:disabled,
+.primary:disabled,
+.secondary:disabled,
+.ghost:disabled {
+  border-color: var(--tf-pilot-line);
+  background: var(--tf-pilot-subtle);
+  color: var(--tf-pilot-muted);
+}
+
+.field:disabled,
+.primary:disabled,
+.secondary:disabled,
+.ghost:disabled {
+  cursor: not-allowed;
+}
+
+.field[aria-invalid="true"] {
+  border-color: #be123c;
+}
+
+.dropZone {
+  border-color: var(--pilot-control-border);
+}
+
+.dropZone:focus-within {
+  border-color: var(--tf-pilot-accent);
+}
+
+.ghost:focus-visible,
+.checkChip:focus-within {
+  outline: 2px solid var(--tf-pilot-accent);
+  outline-offset: 2px;
+}
+
+.chip,
+.checkChip,
+.positive,
+.caution {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  border: 1px solid var(--tf-pilot-line);
+  border-radius: 999px;
+  padding: 0.25rem 0.625rem;
+  background: var(--tf-pilot-subtle);
+  color: var(--tf-pilot-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+
+.checkChip {
+  min-height: 2.5rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.checkChip:has(input:checked) {
+  border-color: var(--tf-pilot-accent);
+  background: #ecfeff;
+}
+
+.checkChip:has(input:disabled) {
+  cursor: not-allowed;
+}
+
+.positive {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.caution {
+  border-color: #fde68a;
+  background: #fffbeb;
+  color: #78350f;
+}

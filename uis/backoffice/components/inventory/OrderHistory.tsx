@@ -32,23 +32,23 @@ interface BadgeStyle {
 
 const MOVEMENT_BADGE: Record<MovementType, BadgeStyle> = {
   inbound: {
-    container: "border-emerald-500/30 bg-emerald-500/15",
-    text: "text-emerald-200",
+    container: "border-emerald-500/30 bg-emerald-50",
+    text: "text-emerald-800",
   },
   outbound: {
-    container: "border-rose-500/30 bg-rose-500/15",
-    text: "text-rose-200",
+    container: "border-rose-500/30 bg-rose-50",
+    text: "text-rose-800",
   },
 };
 
 const EXIT_TYPE_BADGE: Record<ExitType, BadgeStyle> = {
   dispatch: {
-    container: "border-amber-500/30 bg-amber-500/15",
-    text: "text-amber-200",
+    container: "border-amber-500/30 bg-amber-50",
+    text: "text-amber-900",
   },
   loss: {
-    container: "border-slate-500/30 bg-slate-500/15",
-    text: "text-slate-300",
+    container: "border-slate-300 bg-slate-100",
+    text: "text-[color:var(--tf-pilot-muted)]",
   },
 };
 
@@ -100,10 +100,10 @@ const COLUMN_COUNT = 9;
 
 function SkeletonRow() {
   return (
-    <tr className="border-b border-white/5">
+    <tr className="border-b border-[color:var(--tf-pilot-line)]">
       {Array.from({ length: COLUMN_COUNT }).map((_, i) => (
-        <td key={i} className="px-4 py-3">
-          <div className="h-4 w-20 rounded bg-slate-700/60 animate-pulse" />
+        <td key={i} className="px-4 py-2.5">
+          <div className="h-4 w-20 rounded bg-slate-200 animate-pulse" />
         </td>
       ))}
     </tr>
@@ -126,19 +126,19 @@ export function OrderHistory({
   /* ── Loading ──────────────────────────────────────────────────── */
   if (isLoading) {
     return (
-      <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-6">
+      <section className="rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] shadow-[var(--tf-pilot-shadow)] p-6">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-max text-left text-sm">
             <thead>
-              <tr className="border-b border-white/10 text-xs font-semibold uppercase tracking-[0.08em] text-slate-400">
-                <th className="px-4 py-3">Movement</th>
-                <th className="px-4 py-3">Type</th>
-                <th className="px-4 py-3">Product</th>
-                <th className="px-4 py-3">SKU</th>
-                <th className="px-4 py-3">Qty</th>
-                <th className="px-4 py-3">Warehouse</th>
-                <th className="px-4 py-3">Reference / Tracking</th>
-                <th className="whitespace-nowrap px-4 py-3">Created At</th>
+              <tr className="border-b border-[color:var(--tf-pilot-line)] text-xs font-semibold uppercase tracking-[0.08em] text-[color:var(--tf-pilot-muted)]">
+                <th className="px-4 py-2.5">Movement</th>
+                <th className="px-4 py-2.5">Type</th>
+                <th className="px-4 py-2.5">Product</th>
+                <th className="px-4 py-2.5">SKU</th>
+                <th className="px-4 py-2.5">Qty</th>
+                <th className="px-4 py-2.5">Warehouse</th>
+                <th className="px-4 py-2.5">Reference / Tracking</th>
+                <th className="whitespace-nowrap px-4 py-2.5">Created At</th>
               </tr>
             </thead>
             <tbody>
@@ -150,7 +150,7 @@ export function OrderHistory({
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-sm text-slate-400">Loading movements…</p>
+        <p className="mt-3 text-sm text-[color:var(--tf-pilot-muted)]">Loading movements…</p>
       </section>
     );
   }
@@ -158,11 +158,11 @@ export function OrderHistory({
   /* ── Error ────────────────────────────────────────────────────── */
   if (errorMessage) {
     return (
-      <section className="rounded-2xl border border-rose-800/30 bg-rose-950/30 p-6">
-        <h3 className="text-base font-semibold text-rose-200">
+      <section className="rounded-2xl border border-rose-800/30 bg-rose-50 p-6">
+        <h3 className="text-base font-semibold text-rose-800">
           Could not load order history
         </h3>
-        <p className="mt-2 text-sm text-rose-300">{errorMessage}</p>
+        <p className="mt-2 text-sm text-rose-800">{errorMessage}</p>
       </section>
     );
   }
@@ -170,9 +170,9 @@ export function OrderHistory({
   /* ── Empty ────────────────────────────────────────────────────── */
   if (orders.length === 0) {
     return (
-      <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-6">
-        <h3 className="text-lg font-semibold text-white">Order history</h3>
-        <p className="mt-2 text-sm text-slate-400">
+      <section className="rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] shadow-[var(--tf-pilot-shadow)] p-6">
+        <h3 className="text-lg font-semibold text-[color:var(--tf-pilot-navy)]">Order history</h3>
+        <p className="mt-2 text-sm text-[color:var(--tf-pilot-muted)]">
           No inventory movements have been recorded yet.
         </p>
       </section>
@@ -181,29 +181,29 @@ export function OrderHistory({
 
   /* ── Success — table ─────────────────────────────────────────── */
   return (
-    <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-6">
+    <section className="rounded-xl border border-[color:var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] shadow-[var(--tf-pilot-shadow)] p-6">
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
+        <table className="w-full min-w-max text-left text-sm">
           <thead>
-            <tr className="border-b border-white/10 text-xs font-semibold uppercase tracking-[0.08em] text-slate-400">
-              <th className="px-4 py-3">Movement</th>
-              <th className="px-4 py-3">Type</th>
-              <th className="px-4 py-3">Product</th>
-              <th className="px-4 py-3">SKU</th>
-              <th className="px-4 py-3">Qty</th>
-              <th className="px-4 py-3">Warehouse</th>
-              <th className="px-4 py-3">Reference / Tracking</th>
-              <th className="whitespace-nowrap px-4 py-3">Created At</th>
+            <tr className="border-b border-[color:var(--tf-pilot-line)] text-xs font-semibold uppercase tracking-[0.08em] text-[color:var(--tf-pilot-muted)]">
+              <th className="px-4 py-2.5">Movement</th>
+              <th className="px-4 py-2.5">Type</th>
+              <th className="px-4 py-2.5">Product</th>
+              <th className="px-4 py-2.5">SKU</th>
+              <th className="px-4 py-2.5">Qty</th>
+              <th className="px-4 py-2.5">Warehouse</th>
+              <th className="px-4 py-2.5">Reference / Tracking</th>
+              <th className="whitespace-nowrap px-4 py-2.5">Created At</th>
             </tr>
           </thead>
           <tbody>
             {orders.map((order) => (
               <tr
                 key={`${order.movement_type}-${order.id}`}
-                className="border-b border-white/5 transition-colors last:border-b-0 hover:bg-slate-800/40"
+                className="border-b border-[color:var(--tf-pilot-line)] transition-colors last:border-b-0 hover:bg-slate-50"
               >
                 {/* Movement type badge */}
-                <td className="px-4 py-3">
+                <td className="px-4 py-2.5">
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
                       MOVEMENT_BADGE[order.movement_type].container
@@ -214,9 +214,9 @@ export function OrderHistory({
                 </td>
 
                 {/* Exit-type badge (only for outbound) */}
-                <td className="px-4 py-3">
+                <td className="px-4 py-2.5">
                   {order.movement_type === "inbound" ? (
-                    <span className="text-xs text-slate-500">—</span>
+                    <span className="text-xs text-[color:var(--tf-pilot-muted)]">—</span>
                   ) : order.exit_type === "dispatch" ? (
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${EXIT_TYPE_BADGE.dispatch.container} ${EXIT_TYPE_BADGE.dispatch.text}`}
@@ -230,41 +230,41 @@ export function OrderHistory({
                       Loss
                     </span>
                   ) : (
-                    <span className="text-xs text-slate-500">—</span>
+                    <span className="text-xs text-[color:var(--tf-pilot-muted)]">—</span>
                   )}
                 </td>
 
                 {/* Product name */}
-                <td className="px-4 py-3 text-white">
+                <td className="px-4 py-2.5 text-[color:var(--tf-pilot-navy)]">
                   {order.sku_name}
                 </td>
 
                 {/* SKU code */}
-                <td className="px-4 py-3 font-mono text-xs text-slate-300">
+                <td className="px-4 py-2.5 font-mono text-xs text-[color:var(--tf-pilot-muted)]">
                   {order.sku_code}
                 </td>
 
                 {/* Quantity */}
-                <td className="px-4 py-3 text-white">
+                <td className="px-4 py-2.5 text-[color:var(--tf-pilot-navy)]">
                   {order.quantity}
                 </td>
 
                 {/* Warehouse */}
-                <td className="px-4 py-3 text-slate-300">
+                <td className="px-4 py-2.5 text-[color:var(--tf-pilot-muted)]">
                   {order.warehouse}
                 </td>
 
                 {/* Reference / Tracking number */}
-                <td className="px-4 py-3 font-mono text-xs text-slate-300 max-w-[180px] break-all">
+                <td className="px-4 py-2.5 font-mono text-xs text-[color:var(--tf-pilot-muted)] max-w-[180px] break-all">
                   {order.movement_type === "inbound"
-                    ? (order.reference ?? <span className="text-slate-500">—</span>)
+                    ? (order.reference ?? <span className="text-[color:var(--tf-pilot-muted)]">—</span>)
                     : order.exit_type === "dispatch"
-                      ? (order.tracking_number ?? <span className="text-slate-500">—</span>)
-                      : <span className="text-slate-500">—</span>}
+                      ? (order.tracking_number ?? <span className="text-[color:var(--tf-pilot-muted)]">—</span>)
+                      : <span className="text-[color:var(--tf-pilot-muted)]">—</span>}
                 </td>
 
                 {/* Created At */}
-                <td className="whitespace-nowrap px-4 py-3 text-slate-300">
+                <td className="whitespace-nowrap px-4 py-2.5 text-[color:var(--tf-pilot-muted)]">
                   {formatDate(order.created_at)}
                 </td>
 
