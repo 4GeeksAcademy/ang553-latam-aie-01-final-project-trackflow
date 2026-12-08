@@ -1,0 +1,58 @@
+# Resource-bounded profile for RFP, Support and Knowledge Base.
+# Select explicit services at startup. Reporting and Prefect stay stopped.
+services:
+  postgres:
+    mem_limit: 160m
+    cpus: 0.75
+  redis:
+    mem_limit: 64m
+    cpus: 0.25
+  simulator:
+    image: trackflow-demo-fullqa-api:0345626
+    mem_limit: 48m
+    cpus: 0.25
+  api:
+    mem_limit: 320m
+    cpus: 1.0
+    depends_on: !override
+      postgres: {condition: service_healthy}
+      simulator: {condition: service_healthy}
+  backoffice:
+    mem_limit: 256m
+    cpus: 0.75
+    build:
+      target: development
+  gateway:
+    mem_limit: 48m
+    cpus: 0.25
+    depends_on: !override
+      - api
+      - backoffice
+  gateway-access:
+    mem_limit: 32m
+    cpus: 0.25
+  worker:
+    mem_limit: 560m
+    cpus: 1.25
+    command: ["celery", "--app", "services.task_queue.celery_app:celery_app", "worker", "--loglevel=INFO", "--events", "--pool=solo", "--concurrency=1"]
+    depends_on: !override
+      redis: {condition: service_healthy}
+      postgres: {condition: service_healthy}
+      simulator: {condition: service_healthy}
+    environment:
+      PREFECT_API_URL: ""
+      RAG_REQUEST_INTERVAL_SECONDS: "0"
+  rfp-relay:
+    mem_limit: 192m
+    cpus: 0.25
+  keycloak:
+    mem_limit: 768m
+    cpus: 1.25
+    environment:
+      JAVA_OPTS_KC_HEAP: "-Xms128m -Xmx384m -XX:MaxMetaspaceSize=192m"
+  mcp:
+    mem_limit: 128m
+    cpus: 0.5
+  qdrant:
+    mem_limit: 192m
+    cpus: 0.75
