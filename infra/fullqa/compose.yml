@@ -1,0 +1,285 @@
+name: trackflow-demo-fullqa
+
+x-restricted: &restricted
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-app-runtime: &app-runtime
+  DATABASE_URL: postgresql://fullqa_operational:${FULLQA_POSTGRES_PASSWORD:?use an explicit Full QA environment file}@postgres:5432/fullqa_operational
+  TRACKFLOW_REPORTING_DATABASE_URL: postgresql://fullqa_reporting:${FULLQA_REPORTING_PASSWORD:?use an explicit Full QA environment file}@report-db:5432/fullqa_reporting
+  TRACKFLOW_PIPELINE_DATABASE_URL: postgresql://fullqa_reporting:${FULLQA_REPORTING_PASSWORD:?use an explicit Full QA environment file}@report-db:5432/fullqa_reporting
+  REDIS_URL: redis://redis:6379/0
+  TRACKFLOW_ENVIRONMENT: qa
+  RFP_ARTIFACT_ROOT: /app/data/raw/rfp_intake
+  TRACKFLOW_AUTH_DATABASE_PATH: /app/services/api/data/fullqa-auth.json
+
+x-local-model: &local-model
+  FOUR_GEEKS_BASE_URL: http://simulator:8080/v1
+  FOUR_GEEKS_API_KEY: local-simulator-only
+  QDRANT_URL: http://qdrant:6333
+  QDRANT_COLLECTION: trackflow_knowledge
+  RAG_VECTOR_SIZE: "1024"
+  RAG_MIN_SCORE: "0.57"
+  RAG_EMBEDDING_MODEL: fullqa-embedding
+  RAG_GENERATION_MODEL: fullqa-generation
+
+x-task-image: &task-image
+  <<: *restricted
+  image: trackflow-demo-fullqa-tasks:0345626
+  build:
+    context: ../..
+    dockerfile: services/task_queue/Dockerfile
+
+x-postgres: &postgres
+  image: postgres:16-alpine@sha256:aa6cb33cf4c19c765cefcf48d96176258800870a9a1e930ad126200f9d825139
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+    interval: 3s
+    timeout: 3s
+    retries: 30
+
+services:
+  postgres:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: fullqa_operational
+      POSTGRES_USER: fullqa_operational
+      POSTGRES_PASSWORD: "${FULLQA_POSTGRES_PASSWORD:?use an explicit Full QA environment file}"
+    volumes:
+      - operational-data:/var/lib/postgresql/data
+
+  report-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: fullqa_reporting
+      POSTGRES_USER: fullqa_reporting
+      POSTGRES_PASSWORD: "${FULLQA_REPORTING_PASSWORD:?use an explicit Full QA environment file}"
+    volumes:
+      - reporting-data:/var/lib/postgresql/data
+
+  redis:
+    security_opt: ["no-new-privileges:true"]
+    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - broker-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  qdrant:
+    <<: *restricted
+    image: qdrant/qdrant:v1.20.2@sha256:d277592721d2e3b73f9b797b53cf05e6a5bb2134f6d13fdbda4ca51782afbcac
+    volumes:
+      - vectors:/qdrant/storage
+
+  simulator:
+    <<: *restricted
+    image: python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b
+    user: "10002:10002"
+    read_only: true
+    command: ["python", "-B", "/qa/provider.py"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    volumes:
+      - ./provider.py:/qa/provider.py:ro
+      - ../../tests/test_rfp_e2e_isolated.py:/qa/fixtures/test_rfp_e2e_isolated.py:ro
+      - ../../tests/test_rfp_hito9_academic_e2e.py:/qa/fixtures/test_rfp_hito9_academic_e2e.py:ro
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2@sha256:723b1d6e254c0fc96d5cffec860c7e0744d6a3277822b865bb538cf891575e41
+    command: ["start-dev", "--http-enabled=true", "--proxy-headers=xforwarded"]
+    environment:
+      KC_HOSTNAME: http://127.0.0.1:23012
+      KC_BOOTSTRAP_ADMIN_USERNAME: fullqa-realm-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: "${FULLQA_KEYCLOAK_ADMIN_PASSWORD:?use an explicit Full QA environment file}"
+    volumes:
+      - identity-data:/opt/keycloak/data
+
+  api:
+    <<: *restricted
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,mode=1777
+    image: trackflow-demo-fullqa-api:0345626
+    build:
+      context: ../..
+      dockerfile: services/Dockerfile
+    command: ["/bin/sh", "-ec", "umask 077; exec uvicorn services.api.main:app --host 0.0.0.0 --port 8000 --workers 1"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).close()"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+      start_period: 30s
+    environment:
+      <<: [*app-runtime, *local-model]
+      JWT_SECRET_KEY: "${FULLQA_JWT_SECRET:?use an explicit Full QA environment file}"
+      TRACKFLOW_OIDC_ISSUER: http://127.0.0.1:23012/realms/demo-fullqa
+      TRACKFLOW_OIDC_JWKS_URI: http://127.0.0.1:23012/realms/demo-fullqa/protocol/openid-connect/certs
+      TRACKFLOW_SUPPORT_MCP_URL: http://127.0.0.1:8010/mcp
+      TRACKFLOW_RFP_APPROVAL_RUNTIME_DIR: /var/lib/trackflow/rfp-approval
+      TRACKFLOW_RFP_APPROVAL_CHECKPOINT_PATH: /var/lib/trackflow/rfp-approval/fullqa.sqlite3
+      PREFECT_HOME: /tmp/trackflow-prefect
+      LANGGRAPH_STRICT_MSGPACK: "true"
+    depends_on:
+      postgres: {condition: service_healthy}
+      report-db: {condition: service_healthy}
+      simulator: {condition: service_healthy}
+      qdrant: {condition: service_started}
+    volumes:
+      - accounts:/app/services/api/data
+      - rfp-files:/app/data/raw/rfp_intake
+      - checkpoints:/var/lib/trackflow/rfp-approval
+      - ./seed-knowledge-user.py:/qa/seed-knowledge-user.py:ro
+      - ../../docs/company-knowledge-base:/app/docs/company-knowledge-base:ro
+
+  backoffice:
+    <<: *restricted
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,mode=1777
+      - /app/uis/backoffice/.next/cache:rw,nosuid,nodev,noexec,uid=1000,gid=1000,mode=0700
+    image: trackflow-demo-fullqa-ui:0345626
+    build:
+      context: ../..
+      dockerfile: uis/Dockerfile
+      target: production
+      args:
+        API_BACKEND_URL: http://api:8000
+        NEXT_PUBLIC_CHAT_WS_URL: ws://127.0.0.1:23012/chat/ws
+        NEXT_PUBLIC_SUPPORT_OIDC_AUTHORIZATION_ENDPOINT: http://127.0.0.1:23012/realms/demo-fullqa/protocol/openid-connect/auth
+        NEXT_PUBLIC_SUPPORT_OIDC_TOKEN_ENDPOINT: http://127.0.0.1:23012/realms/demo-fullqa/protocol/openid-connect/token
+        NEXT_PUBLIC_SUPPORT_OIDC_CLIENT_ID: fullqa-backoffice
+    command: ["npm", "--prefix", "/app/uis/backoffice", "run", "start", "--", "--hostname", "0.0.0.0", "--port", "3001"]
+    environment:
+      NEXT_TELEMETRY_DISABLED: "1"
+    depends_on:
+      api: {condition: service_healthy}
+
+  gateway:
+    image: nginx:1.30.8-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    network_mode: service:api
+    depends_on:
+      - api
+      - keycloak
+      - backoffice
+    volumes:
+      - ./gateway.conf:/etc/nginx/conf.d/default.conf:ro
+
+  gateway-access:
+    <<: *restricted
+    image: nginx:1.30.8-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    user: "101:101"
+    read_only: true
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,mode=1777,size=32m
+    depends_on:
+      - gateway
+    networks:
+      - default
+      - access
+    ports:
+      - "127.0.0.1:23012:23012"
+    volumes:
+      - ./gateway-access.conf:/etc/nginx/nginx.conf:ro
+
+  mcp:
+    <<: *restricted
+    image: trackflow-demo-fullqa-mcp:0345626
+    build:
+      context: ../..
+      dockerfile: infra/fullqa/mcp.Dockerfile
+    network_mode: service:api
+    depends_on:
+      - gateway
+    environment:
+      TRACKFLOW_MCP_RESOURCE_URL: http://127.0.0.1:8010/mcp
+      TRACKFLOW_MCP_ISSUER: http://127.0.0.1:23012/realms/demo-fullqa
+      TRACKFLOW_MCP_AUDIENCE: trackflow-mcp
+      TRACKFLOW_API_BASE_URL: http://127.0.0.1:8000
+      TRACKFLOW_MCP_KEYCLOAK_CLIENT_ID: trackflow-mcp
+      TRACKFLOW_MCP_KEYCLOAK_CLIENT_SECRET: "${FULLQA_MCP_CLIENT_SECRET:?use an explicit Full QA environment file}"
+      TRACKFLOW_MCP_ALLOWED_HOSTS: "127.0.0.1:*"
+
+  prefect:
+    <<: *task-image
+    profiles: [jobs]
+    command: ["prefect", "server", "start", "--host", "0.0.0.0"]
+    environment:
+      PREFECT_HOME: /tmp/prefect
+      PREFECT_SERVER_ANALYTICS_ENABLED: "false"
+      PREFECT_SERVER_UI_ENABLED: "false"
+
+  worker:
+    <<: *task-image
+    profiles: [jobs]
+    command: ["celery", "--app", "services.task_queue.celery_app:celery_app", "worker", "--loglevel=INFO", "--events", "--concurrency=1"]
+    stop_grace_period: 180s
+    environment:
+      <<: [*app-runtime, *local-model]
+      RFP_RESPONSE_LLM_MODE: deterministic
+      PREFECT_API_URL: http://prefect:4200/api
+      TRACKFLOW_TASK_SOFT_TIME_LIMIT_SECONDS: "150"
+      TRACKFLOW_TASK_TIME_LIMIT_SECONDS: "180"
+      TRACKFLOW_VISIBILITY_TIMEOUT_SECONDS: "360"
+      TRACKFLOW_RESULT_EXPIRES_SECONDS: "900"
+      TRACKFLOW_TASK_CLAIM_LEASE_SECONDS: "120"
+      TRACKFLOW_TASK_HEARTBEAT_SECONDS: "30"
+      TRACKFLOW_TASK_RETRY_MAX_BACKOFF_SECONDS: "120"
+      TRACKFLOW_PIPELINE_DEPENDENCY_FINGERPRINT: "${FULLQA_PIPELINE_FINGERPRINT:?set the fingerprint of this QA image}"
+      TRACKFLOW_PIPELINE_RULES_VERSION: "${FULLQA_PIPELINE_RULES_VERSION:?set the approved reporting rules version}"
+    depends_on:
+      redis: {condition: service_healthy}
+      postgres: {condition: service_healthy}
+      report-db: {condition: service_healthy}
+      prefect: {condition: service_started}
+      simulator: {condition: service_healthy}
+    volumes:
+      - rfp-files:/app/data/raw/rfp_intake
+
+  rfp-relay:
+    <<: *task-image
+    profiles: [jobs]
+    command: ["python", "-m", "services.rfp_intake.relay"]
+    environment:
+      <<: *app-runtime
+    depends_on:
+      redis: {condition: service_healthy}
+      postgres: {condition: service_healthy}
+
+  reporting-relay:
+    <<: *task-image
+    profiles: [jobs]
+    command: ["python", "-m", "services.task_queue.relay"]
+    environment:
+      <<: *app-runtime
+      TRACKFLOW_RELAY_POLL_SECONDS: "1"
+      TRACKFLOW_RELAY_LEASE_SECONDS: "30"
+      TRACKFLOW_RELAY_MAX_BACKOFF_SECONDS: "30"
+      TRACKFLOW_RELAY_MAX_PUBLISH_ATTEMPTS: "3"
+    depends_on:
+      redis: {condition: service_healthy}
+      report-db: {condition: service_healthy}
+
+networks:
+  default:
+    internal: true
+  access:
+    driver: bridge
+
+volumes:
+  operational-data:
+  reporting-data:
+  accounts:
+  broker-data:
+  vectors:
+  identity-data:
+  rfp-files:
+  checkpoints:

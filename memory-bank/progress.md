@@ -2989,3 +2989,64 @@ revisión y autorización arquitectónica.
 - El overlay de despliegue restringe puertos y separa la red de datos. La API conserva estado TinyDB, artefactos de RFP y checkpoints HITL en volúmenes dedicados con código de solo lectura.
 - El scheduler conserva las rutas operativas escribibles y su crontab queda fuera del alcance de escritura del proceso.
 - Los builds exactos de worker y scheduler aprobaron en QA con el frontend externo de BuildKit. El expediente documenta las regresiones y las verificaciones que requieren infraestructura autorizada. El hardening del host y la aceptación humana quedan pendientes.
+
+### Stabilization & Demo Readiness · 02B.2
+
+- FULLQA dispone en el worktree oficial de un proyecto Compose aislado,
+  variante prioritaria, simulador determinista y comandos PowerShell de
+  operación. La validación estática cubre ambas configuraciones.
+- Knowledge Base es el primer recorrido candidato. El seed del manager y
+  la indexación explícita se separaron del arranque normal. Quedan pendientes
+  la preparación privada, los artefactos de imagen y la aceptación en runtime
+  autorizada. RFP, Support y Reporting conservan provisión manual pendiente.
+
+### Stabilization & Demo Readiness · 02C.1–02C.2
+
+- Knowledge Base pasó el gate determinista dentro de Docker y desde Windows
+  por `127.0.0.1:23012`. Se verificaron el manager, PostgreSQL, 14 puntos
+  de 1024 dimensiones, el plazo de 30 días con fuente `returns-policy` y
+  la abstención sin fuentes.
+- El proxy de acceso es el único servicio con un puerto publicado y con
+  presencia en el bridge de acceso. API y gateway interno conservan el
+  namespace compartido. Se recrearon ambos contenedores y se conservaron
+  los volúmenes y los servicios históricos.
+- El bootstrap incorpora la sintaxis de Compose compatible y el manejo de
+  importación y retornos de carro del seed. Quedan pendientes la aceptación
+  manual en navegador y la comprobación de OIDC en un futuro escenario.
+
+### Stabilization & Demo Readiness · 02C.3
+
+- El usuario confirmó en Windows el plazo de 30 días con fuentes, abstención
+  sin fuentes, `Status` en PowerShell 7.7.0, `Stop` de los siete servicios y
+  una consulta documental posterior al reinicio. El login automatizado
+  confirmó el manager existente, con 14 puntos de 1024 dimensiones en Qdrant.
+- El simulador ahora procesa SIGTERM como PID 1. La prueba dirigida pasó de
+  salida 137 a salida 0 sin OOM. Los comandos FULLQA exigen PowerShell 7.
+- El runbook documenta el cierre y propone Support prioritario reutilizando
+  Knowledge. Quedan pendientes capacidad, imagen MCP, provisión de identidad
+  y datos, y validación de OIDC, MCP y WebSocket.
+
+### Stabilization & Demo Readiness · 02D.1
+
+- El preflight de la reanudación confirmó ambos casos de Knowledge y permitió
+  respaldar PostgreSQL y TinyDB QA en la carpeta privada. Se verificaron la
+  lectura completa del dump, la cuenta manager y los 14 puntos de Qdrant.
+- MCP se construyó con el Dockerfile oficial. Durante el primer calentamiento
+  de Keycloak QA, el host cayó por debajo del margen histórico y el endpoint
+  privado aún no estaba listo. Se detuvo solo ese contenedor, conservando su
+  volumen. Knowledge y los cinco contenedores históricos permanecieron activos.
+- Support queda bloqueado por recursos antes de iniciar MCP o provisionar DDL,
+  realm e identidades. Cualquier retirada de los históricos NIST requiere
+  respaldo restaurable, cierre de sesiones y autorización expresa.
+
+### Stabilization & Demo Readiness · 02D.2
+
+- Se respaldaron las bases y los roles del PostgreSQL histórico NIST. La
+  restauración aislada conservó los recuentos y huellas de 21 tablas y el
+  rol esperado. La prueba por loopback con `trust` no acredita SCRAM.
+- Keycloak histórico usa H2 `dev-file` en tmpfs. La exportación administrativa
+  preservó configuración, mappers y relaciones, con límites para los
+  vínculos de identidad, credenciales, claves privadas y sesiones.
+- Ambos históricos siguen activos. Quedan pendientes la recuperación
+  funcional de Keycloak y la coordinación de sus consumidores antes de
+  plantear una retirada autorizada. No se inició Support.
