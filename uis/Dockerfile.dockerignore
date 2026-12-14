@@ -27,3 +27,9 @@
 **/*.tsbuildinfo
 **/.DS_Store
 **/Thumbs.db
+
+# RC1 private runtime exclusions
+**/*.env
+**/.trackflow-qa
+**/fullqa-auth.json
+**/fullqa-auth.json.*

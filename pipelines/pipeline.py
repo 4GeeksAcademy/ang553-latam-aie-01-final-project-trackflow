@@ -504,7 +504,41 @@ def extract_weekly_warehouse_events_flow(
             failed_stage="extract",
             error=str(extracted_state.result(raise_on_failure=False)),
         )
-    return WeeklyExtractionStage(runtime, extracted_state.result(), operational_audit)
+    extracted = extracted_state.result()
+
+    from pipelines.dependency_fingerprint import (
+        AUTO_FINGERPRINT,
+        build_dependency_fingerprint,
+    )
+
+    if runtime.dependency_fingerprint == AUTO_FINGERPRINT:
+        try:
+            if (
+                runtime.source_engine is None
+                or runtime.source_engine is runtime.engine
+                or runtime.technical_coverage is not None
+            ):
+                raise ValueError(
+                    "Automatic fingerprint requires operational extraction"
+                )
+
+            runtime = replace(
+                runtime,
+                dependency_fingerprint=build_dependency_fingerprint(
+                    extracted,
+                    coverage=runtime.coverage,
+                    rules_version=runtime.rules_version,
+                ),
+            )
+
+        except (TypeError, ValueError):
+            return WeeklyExtractionStage(
+                runtime,
+                failed_stage="fingerprint",
+                error="Dependency fingerprint could not be calculated",
+            )
+
+    return WeeklyExtractionStage(runtime, extracted, operational_audit)
 
 
 @flow(name="trackflow-calculate-warehouse-client-indicators")

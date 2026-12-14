@@ -897,3 +897,100 @@ export async function getRfpFinalDocumentForTicket(
   }
   return document;
 }
+
+
+export type RfpFinalDocumentSummary = {
+  ticket_id: string;
+  final_document_id: string;
+  client_name: string | null;
+  generated_at: string;
+};
+
+export async function listRfpFinalDocuments():
+  Promise<RfpFinalDocumentSummary[]> {
+
+  const value = await request(
+    "/rfps/approval/final-documents",
+    "/rfps/approval/final-documents",
+  );
+
+  if (!isRecord(value) || !Array.isArray(value.items)) {
+    throw new RfpApiError("Listado de documentos inválido.");
+  }
+
+  return value.items.map((item: unknown) => {
+    if (
+      !isRecord(item) ||
+      typeof item.ticket_id !== "string" ||
+      typeof item.final_document_id !== "string" ||
+      typeof item.generated_at !== "string" ||
+      (item.client_name !== null &&
+       typeof item.client_name !== "string")
+    ) {
+      throw new RfpApiError("Documento final inválido.");
+    }
+
+    return {
+      ticket_id: item.ticket_id,
+      final_document_id: item.final_document_id,
+      client_name: item.client_name,
+      generated_at: item.generated_at,
+    };
+  });
+}
+
+
+export type RfpActivationCandidate = {
+  ticket_id: string;
+  client_name: string | null;
+  authorized: boolean;
+};
+
+export async function listRfpActivationCandidates(
+  signal?: AbortSignal,
+): Promise<RfpActivationCandidate[]> {
+  const path = "/rfps/approval/activation-candidates";
+  const value = await request(path, path, {
+    signal,
+    cache: "no-store",
+  });
+
+  if (!isRecord(value) || !Array.isArray(value.items)) {
+    throw new RfpApiError("Lista de autorizaciones inválida.");
+  }
+
+  return value.items.map((item) => {
+    if (
+      !isRecord(item) ||
+      typeof item.ticket_id !== "string" ||
+      !UUID_RE.test(item.ticket_id) ||
+      typeof item.authorized !== "boolean"
+    ) {
+      throw new RfpApiError("Ticket de autorización inválido.");
+    }
+
+    return {
+      ticket_id: item.ticket_id,
+      client_name: stringOrNull(item.client_name),
+      authorized: item.authorized,
+    };
+  });
+}
+
+export async function authorizeAutomaticRfpActivation(
+  ticketId: string,
+): Promise<void> {
+  const value = await request(
+    `/rfps/${encodeURIComponent(ticketId)}/approval/activation`,
+    "/rfps/{ticket_id}/approval/activation",
+    { method: "POST" },
+  );
+
+  if (
+    !isRecord(value) ||
+    value.ticket_id !== ticketId ||
+    !["authorized", "bound"].includes(String(value.status))
+  ) {
+    throw new RfpApiError("Autorización no confirmada.");
+  }
+}

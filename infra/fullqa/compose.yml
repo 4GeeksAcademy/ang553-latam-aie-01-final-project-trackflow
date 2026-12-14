@@ -25,7 +25,7 @@ x-local-model: &local-model
 
 x-task-image: &task-image
   <<: *restricted
-  image: trackflow-demo-fullqa-tasks:0345626
+  image: "${FULLQA_TASK_IMAGE:-trackflow-demo-fullqa-tasks:0345626}"
   build:
     context: ../..
     dockerfile: services/task_queue/Dockerfile
@@ -95,7 +95,7 @@ services:
     image: quay.io/keycloak/keycloak:26.8.2@sha256:723b1d6e254c0fc96d5cffec860c7e0744d6a3277822b865bb538cf891575e41
     command: ["start-dev", "--http-enabled=true", "--proxy-headers=xforwarded"]
     environment:
-      KC_HOSTNAME: http://127.0.0.1:23012
+      KC_HOSTNAME: "${FULLQA_PUBLIC_ORIGIN:-http://127.0.0.1:23012}"
       KC_BOOTSTRAP_ADMIN_USERNAME: fullqa-realm-admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: "${FULLQA_KEYCLOAK_ADMIN_PASSWORD:?use an explicit Full QA environment file}"
     volumes:
@@ -106,7 +106,7 @@ services:
     read_only: true
     tmpfs:
       - /tmp:rw,nosuid,nodev,noexec,mode=1777
-    image: trackflow-demo-fullqa-api:0345626
+    image: "${FULLQA_API_IMAGE:-trackflow-demo-fullqa-api:0345626}"
     build:
       context: ../..
       dockerfile: services/Dockerfile
@@ -120,13 +120,14 @@ services:
     environment:
       <<: [*app-runtime, *local-model]
       JWT_SECRET_KEY: "${FULLQA_JWT_SECRET:?use an explicit Full QA environment file}"
-      TRACKFLOW_OIDC_ISSUER: http://127.0.0.1:23012/realms/demo-fullqa
+      TRACKFLOW_OIDC_ISSUER: "${FULLQA_PUBLIC_ORIGIN:-http://127.0.0.1:23012}/realms/demo-fullqa"
       TRACKFLOW_OIDC_JWKS_URI: http://127.0.0.1:23012/realms/demo-fullqa/protocol/openid-connect/certs
       TRACKFLOW_SUPPORT_MCP_URL: http://127.0.0.1:8010/mcp
       TRACKFLOW_RFP_APPROVAL_RUNTIME_DIR: /var/lib/trackflow/rfp-approval
       TRACKFLOW_RFP_APPROVAL_CHECKPOINT_PATH: /var/lib/trackflow/rfp-approval/fullqa.sqlite3
       PREFECT_HOME: /tmp/trackflow-prefect
       LANGGRAPH_STRICT_MSGPACK: "true"
+      TRACKFLOW_RFP_AUTO_ACTIVATION: "${FULLQA_RFP_AUTO_ACTIVATION:-false}"
     depends_on:
       postgres: {condition: service_healthy}
       report-db: {condition: service_healthy}
@@ -137,6 +138,9 @@ services:
       - rfp-files:/app/data/raw/rfp_intake
       - checkpoints:/var/lib/trackflow/rfp-approval
       - ./seed-knowledge-user.py:/qa/seed-knowledge-user.py:ro
+      - ./seed-integral-identities.py:/qa/seed-integral-identities.py:ro
+      - ./seed-integral-operations.py:/qa/seed-integral-operations.py:ro
+      - ./reset-manager-password.py:/qa/reset-manager-password.py:ro
       - ../../docs/company-knowledge-base:/app/docs/company-knowledge-base:ro
 
   backoffice:
@@ -145,16 +149,16 @@ services:
     tmpfs:
       - /tmp:rw,nosuid,nodev,noexec,mode=1777
       - /app/uis/backoffice/.next/cache:rw,nosuid,nodev,noexec,uid=1000,gid=1000,mode=0700
-    image: trackflow-demo-fullqa-ui:0345626
+    image: "${FULLQA_UI_IMAGE:-trackflow-demo-fullqa-ui:0345626}"
     build:
       context: ../..
       dockerfile: uis/Dockerfile
       target: production
       args:
         API_BACKEND_URL: http://api:8000
-        NEXT_PUBLIC_CHAT_WS_URL: ws://127.0.0.1:23012/chat/ws
-        NEXT_PUBLIC_SUPPORT_OIDC_AUTHORIZATION_ENDPOINT: http://127.0.0.1:23012/realms/demo-fullqa/protocol/openid-connect/auth
-        NEXT_PUBLIC_SUPPORT_OIDC_TOKEN_ENDPOINT: http://127.0.0.1:23012/realms/demo-fullqa/protocol/openid-connect/token
+        NEXT_PUBLIC_CHAT_WS_URL: "${FULLQA_CHAT_WS_URL:-}"
+        NEXT_PUBLIC_SUPPORT_OIDC_AUTHORIZATION_ENDPOINT: "${FULLQA_PUBLIC_ORIGIN:-http://127.0.0.1:23012}/realms/demo-fullqa/protocol/openid-connect/auth"
+        NEXT_PUBLIC_SUPPORT_OIDC_TOKEN_ENDPOINT: "${FULLQA_PUBLIC_ORIGIN:-http://127.0.0.1:23012}/realms/demo-fullqa/protocol/openid-connect/token"
         NEXT_PUBLIC_SUPPORT_OIDC_CLIENT_ID: fullqa-backoffice
     command: ["npm", "--prefix", "/app/uis/backoffice", "run", "start", "--", "--hostname", "0.0.0.0", "--port", "3001"]
     environment:
@@ -192,7 +196,7 @@ services:
 
   mcp:
     <<: *restricted
-    image: trackflow-demo-fullqa-mcp:0345626
+    image: "${FULLQA_MCP_IMAGE:-trackflow-demo-fullqa-mcp:0345626}"
     build:
       context: ../..
       dockerfile: infra/fullqa/mcp.Dockerfile
@@ -200,9 +204,11 @@ services:
     depends_on:
       - gateway
     environment:
-      TRACKFLOW_MCP_RESOURCE_URL: http://127.0.0.1:8010/mcp
-      TRACKFLOW_MCP_ISSUER: http://127.0.0.1:23012/realms/demo-fullqa
+      TRACKFLOW_MCP_RESOURCE_URL: "${FULLQA_PUBLIC_ORIGIN:-http://127.0.0.1:23012}/mcp"
+      TRACKFLOW_MCP_ISSUER: "${FULLQA_PUBLIC_ORIGIN:-http://127.0.0.1:23012}/realms/demo-fullqa"
       TRACKFLOW_MCP_AUDIENCE: trackflow-mcp
+      TRACKFLOW_MCP_JWKS_URI: http://127.0.0.1:23012/realms/demo-fullqa/protocol/openid-connect/certs
+      TRACKFLOW_MCP_TOKEN_ENDPOINT: http://127.0.0.1:23012/realms/demo-fullqa/protocol/openid-connect/token
       TRACKFLOW_API_BASE_URL: http://127.0.0.1:8000
       TRACKFLOW_MCP_KEYCLOAK_CLIENT_ID: trackflow-mcp
       TRACKFLOW_MCP_KEYCLOAK_CLIENT_SECRET: "${FULLQA_MCP_CLIENT_SECRET:?use an explicit Full QA environment file}"
@@ -226,6 +232,7 @@ services:
       <<: [*app-runtime, *local-model]
       RFP_RESPONSE_LLM_MODE: deterministic
       PREFECT_API_URL: http://prefect:4200/api
+      TRACKFLOW_PIPELINE_SOURCE_DATABASE_URL: postgresql://fullqa_operational:${FULLQA_POSTGRES_PASSWORD:?use an explicit Full QA environment file}@postgres:5432/fullqa_operational
       TRACKFLOW_TASK_SOFT_TIME_LIMIT_SECONDS: "150"
       TRACKFLOW_TASK_TIME_LIMIT_SECONDS: "180"
       TRACKFLOW_VISIBILITY_TIMEOUT_SECONDS: "360"

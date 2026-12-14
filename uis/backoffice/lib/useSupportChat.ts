@@ -36,7 +36,10 @@ function socketUrl(): string {
     url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
     return url.toString();
   }
-  if (["localhost", "127.0.0.1"].includes(window.location.hostname)) {
+  if (
+    ["localhost", "127.0.0.1"].includes(window.location.hostname) &&
+    window.location.port !== "23012"
+  ) {
     return `ws://${window.location.hostname}:8000/chat/ws`;
   }
   const url = new URL("/chat/ws", window.location.origin);

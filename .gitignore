@@ -15,3 +15,9 @@ services/api/data/auth.json
 # Runtime RFP uploads are business artifacts, not versioned academic fixtures.
 # Official fixtures remain under tests/fixtures/rfp_intake/ and are unaffected.
 data/raw/rfp_intake/*/source.pdf
+.env.*
+!.env.example
+*.env
+services/api/data/fullqa-auth.json
+services/api/data/fullqa-auth.json.*
+.trackflow-qa/
