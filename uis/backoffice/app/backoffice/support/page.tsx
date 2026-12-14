@@ -1,5 +1,8 @@
 "use client";
 
+import { formatReportedMemoryText } from "@/lib/memoryPresentation";
+
+
 import controls from "@/components/layout/PilotControls.module.css";
 import { FormEvent, KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import { AuthGuard } from "@/components/layout/AuthGuard";
@@ -705,7 +708,9 @@ export default function SupportPage() {
                 ) : chat.messages.map((message) => (
                   <article key={message.message_id} className={`rounded-xl p-3 ${message.role === "user" ? "ml-4 border border-cyan-200 bg-cyan-50 sm:ml-8" : message.answer_kind === "clarification" ? "mr-4 border border-amber-200 bg-amber-50 sm:mr-8" : "mr-4 border border-[var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] sm:mr-8"}`}>
                     <p className="text-xs font-semibold uppercase tracking-wider text-[var(--tf-pilot-muted)]">{message.role === "user" ? "Tú" : message.answer_kind === "clarification" ? "TrackFlow CX · necesita aclaración" : "TrackFlow CX"}</p>
-                    {(message.content || (!message.unit_coverage && message.status !== "interrupted")) && <p className="mt-2 whitespace-pre-wrap [overflow-wrap:anywhere] text-sm leading-6 text-[var(--tf-pilot-ink)]">{chatMessageText(message) || "…"}</p>}
+                    {(message.content || (!message.unit_coverage && message.status !== "interrupted")) && <p className="mt-2 whitespace-pre-wrap [overflow-wrap:anywhere] text-sm leading-6 text-[var(--tf-pilot-ink)]">{(message.role === "user"
+                      ? chatMessageText(message)
+                      : formatReportedMemoryText(chatMessageText(message) || "")) || "…"}</p>}
                     {message.publication_kind === "authorized_unit" && <p className="mt-1 text-xs text-[var(--tf-pilot-muted)]">Unidades verificadas · QA</p>}
                     {message.unit_coverage && <UnitCoverageDetails coverage={message.unit_coverage} />}
                     {message.knowledge && <KnowledgeEvidence {...message.knowledge} />}

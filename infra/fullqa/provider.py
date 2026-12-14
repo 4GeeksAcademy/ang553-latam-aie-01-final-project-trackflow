@@ -55,12 +55,47 @@ def embed(value):
     return vector
 
 
+def memory_fixture(schema, prompt):
+    """Deterministic memory evaluation for Full QA."""
+
+    empty = json.dumps({
+        "should_propose": False,
+        "proposals": [],
+    })
+
+    prefix = chr(10).join([
+        "Candidate category: carrier_coverage",
+        "<untrusted_user_text>Correction: SEUR now covers ES.</untrusted_user_text>",
+        "<untrusted_answer_text>",
+    ])
+
+    if (
+        schema != "trackflow_memory_carrier_coverage"
+        or not prompt.startswith(prefix)
+        or not prompt.endswith("</untrusted_answer_text>")
+    ):
+        return empty
+
+    return json.dumps({
+        "should_propose": True,
+        "proposals": [{
+            "carrier": "SEUR",
+            "country": "ES",
+            "coverage_rule": "SEUR now covers ES."
+        }]
+    })
+
+
 def answer(body, rfp_content):
     messages = body["messages"]
     prompt = messages[-1]["content"]
     schema = (body.get("response_format") or {}).get("json_schema", {}).get("name")
     if schema and schema.startswith("trackflow_rfp_"):
         return rfp_content(schema, prompt)
+
+    if schema and schema.startswith("trackflow_memory_"):
+        return memory_fixture(schema, prompt)
+
 
     question, _, context = prompt.partition("\n\n")
     _, separator, reference_json = context.partition("\n[")

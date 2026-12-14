@@ -104,7 +104,29 @@ async def lifespan(application: FastAPI):
     # ── Startup ─────────────────────────────────────────────────────────
     create_db_and_tables()
 
-    yield
+    import asyncio
+
+    from services.rfp_approval.activation_request import (
+        activation_enabled,
+    )
+
+    runner = None
+
+    if activation_enabled():
+        from services.rfp_approval.activation_runner import (
+            ActivationRunner,
+        )
+
+        runner = ActivationRunner(
+            environment=os.getenv("TRACKFLOW_ENVIRONMENT", "")
+        )
+        runner.start()
+
+    try:
+        yield
+    finally:
+        if runner is not None:
+            await asyncio.to_thread(runner.stop)
 
     # ── Shutdown ────────────────────────────────────────────────────────
     # Nothing to tear down at this point.

@@ -80,6 +80,14 @@ from services.rfp_approval.read_model import (
     list_department_review_inbox,
 )
 from services.rfp_approval.run_coordinator import initialize_approval_run_from_handoff
+from services.rfp_approval.activation_request import (
+    ActivationRequestConflict,
+    activation_enabled,
+    authorize_activation,
+    bind_response_run,
+    lock_ticket,
+)
+
 from services.rfp_approval.store import ApprovalStoreError
 from services.rfp_intake.artifacts import InvalidRFPArtifact, cleanup_artifact, persist_pdf
 from services.rfp_intake.config import get_rfp_settings
@@ -263,12 +271,20 @@ def start_rfp_response(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
                             detail="RFP ticket not found")
     try:
+        if activation_enabled():
+            lock_ticket(session, ticket_id)
         accepted = accept_response_generation(
             session, ticket_id=ticket_id,
             carrier_model=payload.carrier_model,
             confirmation_actor=user.id,
             confirmation_source="admin_response_start",
         )
+        if activation_enabled():
+            bind_response_run(
+                session,
+                ticket_id=ticket_id,
+                response_run_id=accepted["run_id"],
+            )
         session.commit()
     except ResponsePersistenceConflict as exc:
         session.rollback()
@@ -322,6 +338,155 @@ def _target(
         revision_id=payload.revision_id,
         department=payload.department,
     )
+
+
+@router.get("/approval/final-documents")
+def list_approval_final_documents(
+    authentication: Annotated[
+        RFPApprovalAuthentication,
+        Depends(get_rfp_approval_authentication),
+    ],
+    session: Annotated[Session, Depends(get_db)],
+) -> dict[str, object]:
+    """List completed documents for authorized run managers."""
+    from sqlalchemy import text
+
+    identity, _authorization = _authorize_run_management(
+        session, authentication
+    )
+
+    rows = session.execute(
+        text("""
+            SELECT
+                d.ticket_id,
+                d.final_document_id,
+                d.generated_at,
+                to_jsonb(t)->>'client_name' AS client_name
+            FROM rfp_final_documents d
+            JOIN rfp_approval_runs r
+              ON r.approval_run_id = d.approval_run_id
+             AND r.ticket_id = d.ticket_id
+            JOIN rfp_tickets t
+              ON t.ticket_id = d.ticket_id
+            WHERE r.environment = :environment
+              AND r.status = 'completed'
+            ORDER BY d.generated_at DESC, d.final_document_id
+            LIMIT 100
+        """),
+        {"environment": identity.environment},
+    ).mappings().all()
+
+    return {
+        "items": [
+            {
+                "ticket_id": str(row["ticket_id"]),
+                "final_document_id": str(row["final_document_id"]),
+                "client_name": row["client_name"],
+                "generated_at": row["generated_at"].isoformat(),
+            }
+            for row in rows
+        ]
+    }
+
+
+@router.get("/approval/activation-candidates")
+def list_automatic_activation_candidates(
+    authentication: Annotated[
+        RFPApprovalAuthentication,
+        Depends(get_rfp_approval_authentication),
+    ],
+    session: Annotated[Session, Depends(get_db)],
+) -> dict[str, object]:
+    """List recent eligible tickets for authorized run managers."""
+    from sqlalchemy import text
+
+    if not activation_enabled():
+        raise HTTPException(
+            status_code=503,
+            detail="Automatic activation is disabled",
+        )
+
+    identity, _authorization = _authorize_run_management(
+        session, authentication
+    )
+
+    if identity.general_role != "manager":
+        raise HTTPException(status_code=403)
+
+    rows, _total = list_rfps(
+        session, limit=100, offset=0
+    )
+
+    authorized = {
+        str(ticket_id)
+        for ticket_id in session.execute(
+            text("""
+                SELECT ticket_id
+                FROM rfp_approval_activation_requests
+                WHERE environment = :environment
+                  AND status = 'authorized'
+            """),
+            {"environment": identity.environment},
+        ).scalars().all()
+    }
+
+    return {
+        "items": [
+            {
+                "ticket_id": str(row["ticket_id"]),
+                "client_name": row.get("client_name"),
+                "authorized": str(row["ticket_id"]) in authorized,
+            }
+            for row in rows
+            if row["status"] == "analisis_completo"
+        ]
+    }
+
+
+@router.post("/{ticket_id}/approval/activation")
+def authorize_automatic_approval(
+    ticket_id: UUID,
+    authentication: Annotated[
+        RFPApprovalAuthentication,
+        Depends(get_rfp_approval_authentication),
+    ],
+    session: Annotated[Session, Depends(get_db)],
+) -> dict[str, str]:
+    """Authorize automatic approval activation for one ticket."""
+
+    if not activation_enabled():
+        raise HTTPException(
+            status_code=503,
+            detail="Automatic approval activation is disabled",
+        )
+
+    identity, authorization = _authorize_run_management(
+        session, authentication
+    )
+
+    try:
+        result = authorize_activation(
+            session,
+            ticket_id=ticket_id,
+            identity=identity,
+            authorization=authorization,
+        )
+        session.commit()
+        return result
+
+    except AuthorizationDenied:
+        session.rollback()
+        raise HTTPException(
+            status_code=403,
+            detail="Automatic approval authorization denied",
+        ) from None
+
+    except ActivationRequestConflict as error:
+        session.rollback()
+        raise HTTPException(
+            status_code=404 if str(error) == "ticket_not_found" else 409,
+            detail=str(error),
+        ) from None
 
 
 @router.post(
@@ -1045,7 +1210,22 @@ def get_approval_final_document(
     ],
     session: Annotated[Session, Depends(get_db)],
 ) -> PublicFinalDocument:
-    _authorize_run_management(session, authentication)
+    identity, _authorization = _authorize_run_management(
+        session, authentication
+    )
+
+    locator = get_final_document_locator(
+        session,
+        ticket_id=ticket_id,
+        environment=identity.environment,
+    )
+
+    if locator is None or locator.approval_run_id != approval_run_id:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Final document not found",
+        )
+
     document = get_public_final_document(
         session, approval_run_id=approval_run_id, ticket_id=ticket_id
     )

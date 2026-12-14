@@ -1,7 +1,10 @@
 "use client";
 
 import controls from "@/components/layout/PilotControls.module.css";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useAuth } from "@/lib/AuthContext";
+import ReportingExecution from "./ReportingExecution";
+import { listOperationalClients as loadAccessibleClients } from "@/lib/incidentsApi";
 import { AuthGuard } from "@/components/layout/AuthGuard";
 import { PilotShell } from "@/components/layout/PilotShell";
 import {
@@ -28,21 +31,78 @@ function formatRate(value: number): string {
 }
 
 export default function ReportingPage() {
+  const { user } = useAuth();
+
+  return (
+    <AuthGuard>
+      {user && (
+        <ReportingPageContent
+          key={`${user.id}:${user.role}`}
+          userId={user.id}
+          isAdmin={user.role === "admin"}
+        />
+      )}
+    </AuthGuard>
+  );
+}
+
+function ReportingPageContent({
+  userId,
+  isAdmin,
+}: {
+  userId: string;
+  isAdmin: boolean;
+}) {
   const [report, setReport] = useState<WeeklyPerformanceReport | null>(null);
   const [error, setError] = useState<ReportingApiError | null>(null);
   const [loading, setLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
+  const [clientNames, setClientNames] = useState<Map<string, string>>(
+    () => new Map()
+  );
 
   useEffect(() => {
     let cancelled = false;
 
-    void getWeeklyPerformanceReport()
+    void loadAccessibleClients()
+      .then((clients) => {
+        if (!cancelled) {
+          setClientNames(
+            new Map(
+              clients.map((client) => [
+                client.client_id,
+                client.display_name,
+              ])
+            )
+          );
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setClientNames(new Map());
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadKey]);
+  const [selectedWeek, setSelectedWeek] =
+    useState<string | undefined>(undefined);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    void getWeeklyPerformanceReport(selectedWeek)
       .then((nextReport) => {
         if (!cancelled) setReport(nextReport);
       })
       .catch((caught: unknown) => {
         if (cancelled) return;
-        setReport(null);
+        if (
+          caught instanceof ReportingApiError &&
+          [401, 403].includes(caught.statusCode ?? 0)
+        ) {
+          setReport(null);
+        }
         setError(
           caught instanceof ReportingApiError
             ? caught
@@ -56,13 +116,22 @@ export default function ReportingPage() {
     return () => {
       cancelled = true;
     };
-  }, [reloadKey]);
+  }, [reloadKey, selectedWeek]);
 
-  const retry = () => {
+  const retry = useCallback(() => {
+    setClientNames(new Map());
     setLoading(true);
     setError(null);
     setReloadKey((value) => value + 1);
-  };
+  }, []);
+
+  const handlePublished = useCallback(
+    (weekStart: string) => {
+      setSelectedWeek(weekStart);
+      retry();
+    },
+    [retry],
+  );
 
   const errorCopy =
     error?.statusCode === 404
@@ -83,6 +152,13 @@ export default function ReportingPage() {
             {report ? `Semana del ${report.week_start}` : "Última publicación semanal válida"}
           </p>
         </header>
+
+        {isAdmin && (
+          <ReportingExecution
+            userId={userId}
+            onPublished={handlePublished}
+          />
+        )}
 
         {loading && <StateMessage title="Cargando reporte" detail="Consultando la publicación semanal…" />}
         {!loading && error && (
@@ -125,7 +201,9 @@ export default function ReportingPage() {
                 {report.entries.map((entry) => (
                   <tr key={`${entry.warehouse}:${entry.client_id}`} className="border-b border-[color:var(--tf-pilot-line)] text-[color:var(--tf-pilot-ink)] last:border-0">
                     <td className="px-4 py-2.5">{entry.warehouse}</td>
-                    <td className="px-4 py-3">{entry.client_id}</td>
+                    <td className="px-4 py-3" title={entry.client_id}>
+                      {clientNames.get(entry.client_id) ?? entry.client_id}
+                    </td>
                     <td className="px-4 py-2.5 text-right tabular-nums">{entry.inbound_units_count}</td>
                     <td className="px-4 py-2.5 text-right tabular-nums">{entry.outbound_orders_count}</td>
                     <td className="px-4 py-2.5 text-right tabular-nums">{entry.stockout_events_count}</td>

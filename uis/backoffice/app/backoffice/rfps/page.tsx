@@ -6,7 +6,12 @@ import { AuthGuard } from "@/components/layout/AuthGuard";
 import { PilotShell } from "@/components/layout/PilotShell";
 import { RfpApprovalInbox } from "@/components/rfp/RfpApprovalInbox";
 import { useAuth } from "@/lib/AuthContext";
-import { getRfpFinalDocumentForTicket, getRfpResponse, getRfpTicket, listRfpTickets, RfpApiError, startRfpResponse, uploadRfp } from "@/lib/rfpApi";
+import {
+  listRfpFinalDocuments,
+  type RfpFinalDocumentSummary,
+} from "@/lib/rfpApi";
+
+import { authorizeAutomaticRfpActivation, listRfpActivationCandidates, type RfpActivationCandidate, getRfpFinalDocumentForTicket, getRfpResponse, getRfpTicket, listRfpTickets, RfpApiError, startRfpResponse, uploadRfp } from "@/lib/rfpApi";
 import { mergeRfpAdminList } from "@/lib/rfpFeedState";
 import { DEPARTMENT_LABELS, displayRfpDate as displayDate, JOB_LABELS, TICKET_LABELS } from "@/lib/rfpLabels";
 import { CommercialRfpIntake, NewTicketBadge, RfpNotificationStatus } from "@/components/rfp/CommercialRfpIntake";
@@ -169,10 +174,16 @@ function GlobalEvaluation({ terms }: { terms: RfpResponseGlobalTerms }) {
   </>;
 }
 
-function ResponseProgress({ response }: { response: RfpResponseRun }) {
+function ResponseProgress({
+  response,
+  ticketFinished,
+}: {
+  response: RfpResponseRun;
+  ticketFinished: boolean;
+}) {
   const heading = response.technical_failure ? "Fallo técnico operativo" : response.outcome === "ready_for_part3" ? "Evaluaciones automáticas aprobadas" : response.outcome === "needs_human_review" ? "Revisión humana necesaria" : "Generación en curso";
   return <section aria-live="polite" className="min-w-0 space-y-4 overflow-hidden rounded-xl border border-[var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] shadow-[var(--tf-pilot-shadow)] p-6">
-    <div><p className="text-xs uppercase tracking-wider text-[var(--tf-pilot-accent)]">Resultado de generación de respuesta</p><h2 className="mt-1 text-lg font-semibold text-[var(--tf-pilot-navy)]">{heading}</h2><p className="mt-1 text-sm text-[var(--tf-pilot-muted)]">Estado: {RESPONSE_STATUS_LABELS[response.status]}</p><p className="mt-1 text-xs text-[var(--tf-pilot-muted)]">Modelo de transportista: {CARRIER_MODEL_LABELS[response.carrier_model]}</p></div>
+    <div><p className="text-xs uppercase tracking-wider text-[var(--tf-pilot-accent)]">Resultado de generación de respuesta</p><h2 className="mt-1 text-lg font-semibold text-[var(--tf-pilot-navy)]">{ticketFinished ? "Fase de generación finalizada" : heading}</h2><p className="mt-1 text-sm text-[var(--tf-pilot-muted)]">{ticketFinished ? "Estado histórico de generación" : "Estado"}: {RESPONSE_STATUS_LABELS[response.status]}</p><p className="mt-1 text-xs text-[var(--tf-pilot-muted)]">Modelo de transportista: {CARRIER_MODEL_LABELS[response.carrier_model]}</p></div>
     {response.technical_failure && <p className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">El worker no pudo completar el flujo. No existe un handoff empresarial consumible.</p>}
     <div className="grid min-w-0 gap-4 lg:grid-cols-2">{response.departments.map((section) => <article key={section.department} className="min-w-0 overflow-hidden rounded-xl border border-[var(--tf-pilot-line)] bg-[var(--tf-pilot-subtle)] p-4">
       <div className="flex min-w-0 flex-wrap justify-between gap-2"><h3 className="font-semibold text-[var(--tf-pilot-navy)]">{DEPARTMENT_LABELS[section.department]}</h3><span className="break-words text-right text-xs text-[var(--tf-pilot-accent)]">{SECTION_STATUS_LABELS[section.status] ?? "Estado departamental pendiente"} · generación {section.iteration_count}/3</span></div>
@@ -309,7 +320,305 @@ function FinalDocumentAccess({ document }: { document: RfpFinalDocument }) {
   </section>;
 }
 
-function RfpPageContent({ userId, isAdmin }: { userId: string; isAdmin: boolean }) {
+function RfpManagerFinalDocuments() {
+  const [items, setItems] = useState<RfpFinalDocumentSummary[]>([]);
+  const [document, setDocument] = useState<RfpFinalDocument | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const requestVersion = useRef(0);
+
+  const load = useCallback(async () => {
+    const version = ++requestVersion.current;
+
+    setItems([]);
+    setDocument(null);
+    setError(null);
+    setBusy(null);
+    setLoading(true);
+
+    try {
+      const result = await listRfpFinalDocuments();
+
+      if (version === requestVersion.current) {
+        setItems(result);
+      }
+    } catch (caught: unknown) {
+      if (version === requestVersion.current) {
+        setError(
+          caught instanceof RfpApiError && caught.statusCode === 403
+            ? "No tienes permiso para consultar documentos finales."
+            : "No se pudo cargar el listado de documentos."
+        );
+      }
+    } finally {
+      if (version === requestVersion.current) {
+        setLoading(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+
+    return () => {
+      requestVersion.current += 1;
+    };
+  }, [load]);
+
+  const consult = async (item: RfpFinalDocumentSummary) => {
+    const version = ++requestVersion.current;
+
+    setDocument(null);
+    setError(null);
+    setBusy(item.ticket_id);
+
+    try {
+      const result = await getRfpFinalDocumentForTicket(item.ticket_id);
+
+      if (result.final_document_id !== item.final_document_id) {
+        throw new RfpApiError(
+          "El documento cambió. Actualiza el listado."
+        );
+      }
+
+      if (version === requestVersion.current) {
+        setDocument(result);
+      }
+    } catch (caught: unknown) {
+      if (version === requestVersion.current) {
+        setError(
+          caught instanceof Error
+            ? caught.message
+            : "No se pudo consultar el documento."
+        );
+
+        if (
+          caught instanceof RfpApiError &&
+          caught.statusCode === 403
+        ) {
+          setItems([]);
+        }
+      }
+    } finally {
+      if (version === requestVersion.current) {
+        setBusy(null);
+      }
+    }
+  };
+
+  return (
+    <section className="space-y-4 rounded-xl border border-[var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold">
+          Documentos finales
+        </h2>
+
+        <button
+          type="button"
+          className={controls.secondary}
+          disabled={loading || busy !== null}
+          onClick={() => void load()}
+        >
+          Actualizar
+        </button>
+      </div>
+
+      <p className="text-sm text-[var(--tf-pilot-muted)]">
+        Consulta y descarga hasta los 100 documentos
+        finalizados más recientes.
+      </p>
+
+      {loading && <p role="status">Cargando documentos...</p>}
+
+      {error && (
+        <p role="alert" className="text-sm text-rose-700">
+          {error}
+        </p>
+      )}
+
+      {!loading && !error && items.length === 0 && (
+        <p className="rounded-lg bg-[var(--tf-pilot-subtle)] p-4 text-sm">
+          Todavía no hay documentos finales disponibles.
+        </p>
+      )}
+
+      {items.map((item) => (
+        <article
+          key={item.final_document_id}
+          className="rounded-lg border border-[var(--tf-pilot-line)] p-4"
+        >
+          <p className="font-medium">
+            {item.client_name ?? "Propuesta comercial"}
+          </p>
+
+          <p className="mt-1 text-xs text-[var(--tf-pilot-muted)]">
+            Finalizado: {displayDate(item.generated_at)}
+          </p>
+
+          <p className="mt-1 break-all text-xs">
+            {item.ticket_id}
+          </p>
+
+          <button
+            type="button"
+            className={`mt-3 ${controls.primary}`}
+            disabled={busy !== null || loading}
+            onClick={() => void consult(item)}
+          >
+            {busy === item.ticket_id
+              ? "Consultando..."
+              : "Consultar documento"}
+          </button>
+        </article>
+      ))}
+
+      {document && (
+        <div className="space-y-4">
+          <FinalDocumentAccess document={document} />
+
+          <details open>
+            <summary className="cursor-pointer font-medium">
+              Contenido del documento
+            </summary>
+
+            <pre className="mt-3 max-h-[600px] overflow-auto whitespace-pre-wrap break-words rounded-lg bg-[var(--tf-pilot-subtle)] p-4 text-sm">
+              {document.markdown}
+            </pre>
+          </details>
+        </div>
+      )}
+    </section>
+  );
+}
+
+
+function RfpAutomaticActivation() {
+  const [items, setItems] = useState<RfpActivationCandidate[]>([]);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async (signal?: AbortSignal) => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const candidates = await listRfpActivationCandidates(signal);
+      if (!signal?.aborted) setItems(candidates);
+    } catch (caught: unknown) {
+      if (!signal?.aborted) {
+        setItems([]);
+        setError(
+          caught instanceof RfpApiError && caught.statusCode === 403
+            ? "No tienes permiso para gestionar aprobaciones."
+            : "La autorización automática no está disponible."
+        );
+      }
+    } finally {
+      if (!signal?.aborted) setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void load(controller.signal);
+    return () => controller.abort();
+  }, [load]);
+
+  const authorize = async (ticketId: string) => {
+    setBusy(ticketId);
+    setError(null);
+
+    try {
+      await authorizeAutomaticRfpActivation(ticketId);
+      setItems((previous) =>
+        previous.map((item) =>
+          item.ticket_id === ticketId
+            ? { ...item, authorized: true }
+            : item
+        )
+      );
+    } catch {
+      setError("No se pudo registrar la autorización.");
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <section className="rounded-xl border border-[var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] p-5">
+      <h2 className="text-lg font-semibold">
+        Autorización de flujo automático
+      </h2>
+
+      <p className="mt-2 text-sm">
+        Autoriza la preparación automática de las revisiones
+        departamentales cuando termine la generación de propuestas.
+        Esta autorización no sustituye las decisiones humanas.
+      </p>
+
+      <button
+        type="button"
+        className={`mt-3 ${controls.ghost}`}
+        disabled={loading || busy !== null}
+        onClick={() => void load()}
+      >
+        {loading ? "Actualizando..." : "Actualizar"}
+      </button>
+
+      {error && (
+        <p role="alert" className="mt-3 text-sm text-rose-700">
+          {error}
+        </p>
+      )}
+
+      {!loading && !error && items.length === 0 && (
+        <p className="mt-3 text-sm">
+          No hay solicitudes recientes pendientes de autorización.
+        </p>
+      )}
+
+      <div className="mt-4 space-y-3">
+        {items.map((item) => (
+          <article
+            key={item.ticket_id}
+            className="rounded-lg border border-[var(--tf-pilot-line)] p-4"
+          >
+            <p className="font-medium">
+              {item.client_name ?? "Solicitud de propuesta"}
+            </p>
+
+            <p className="mt-1 break-all text-xs">
+              {item.ticket_id}
+            </p>
+
+            <button
+              type="button"
+              className={`mt-3 ${controls.primary}`}
+              disabled={item.authorized || busy !== null || loading}
+              onClick={() => void authorize(item.ticket_id)}
+            >
+              {item.authorized
+                ? "Autorización registrada"
+                : busy === item.ticket_id
+                  ? "Autorizando..."
+                  : "Autorizar flujo automático"}
+            </button>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function RfpPageContent({
+  userId, isAdmin, isManager,
+}: {
+  userId: string;
+  isAdmin: boolean;
+  isManager: boolean;
+}) {
   const feed = useRfpNotifications(userId);
   const [file, setFile] = useState<File | null>(null);
   const [inputKey, setInputKey] = useState(0);
@@ -468,6 +777,8 @@ function RfpPageContent({ userId, isAdmin }: { userId: string; isAdmin: boolean 
   if (!isAdmin) return (
     <div className="space-y-8">
       {feed.authorized && <CommercialRfpIntake feed={feed} />}
+      {isManager && <RfpAutomaticActivation />}
+      {isManager && <RfpManagerFinalDocuments />}
       <RfpApprovalInbox />
     </div>
   );
@@ -501,7 +812,7 @@ function RfpPageContent({ userId, isAdmin }: { userId: string; isAdmin: boolean 
         {detail.status === "terminado" && finalDocumentError && <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{finalDocumentError}</p>}
         {finalDocument?.ticketId === detail.ticket_id && <FinalDocumentAccess document={finalDocument.document} />}
         {detail.status === "analisis_completo" && !response && <section className="rounded-xl border border-[var(--tf-pilot-line)] bg-[var(--tf-pilot-surface)] shadow-[var(--tf-pilot-shadow)] p-5"><label htmlFor="carrier-model" className="block text-sm font-semibold text-[var(--tf-pilot-navy)]">Modelo de transportista confirmado</label><p className="mt-1 text-xs text-[var(--tf-pilot-muted)]">Selecciona explícitamente el modelo operativo. Esta confirmación administrativa no procede del documento RFP.</p><select id="carrier-model" value={carrierModel} onChange={(event) => setCarrierModel(event.target.value as RfpCarrierModel | "")} disabled={isStartingResponse} className={`mt-4 ${controls.field}`}><option value="">Selecciona una opción…</option><option value="unknown">Sin confirmar</option><option value="trackflow_managed">Gestionado por TrackFlow</option><option value="customer_managed">Gestionado por el cliente</option></select><button type="button" onClick={() => void beginResponse()} disabled={isStartingResponse || !carrierModel} className={`mt-4 w-full ${controls.primary}`}>{isStartingResponse ? "Iniciando…" : "Iniciar generación de respuesta"}</button></section>}
-        {response && response.ticket_id === detail.ticket_id && <ResponseProgress response={response} />}</> : <section className="rounded-2xl border border-dashed border-[var(--tf-pilot-control-line)] bg-[var(--tf-pilot-subtle)] p-8 text-center text-sm text-[var(--tf-pilot-muted)]">Selecciona un ticket para consultar su estado y resultado.</section>}</div>
+        {response && response.ticket_id === detail.ticket_id && <ResponseProgress response={response} ticketFinished={detail.status === "terminado"} />}</> : <section className="rounded-2xl border border-dashed border-[var(--tf-pilot-control-line)] bg-[var(--tf-pilot-subtle)] p-8 text-center text-sm text-[var(--tf-pilot-muted)]">Selecciona un ticket para consultar su estado y resultado.</section>}</div>
       </div>
     </div>
   );
@@ -509,5 +820,5 @@ function RfpPageContent({ userId, isAdmin }: { userId: string; isAdmin: boolean 
 
 export default function RfpPage() {
   const { user } = useAuth();
-  return <AuthGuard><PilotShell><header className="mb-6"><p className="text-xs font-semibold uppercase tracking-wider text-[var(--tf-pilot-accent)]">Commercial intake</p><h1 className="mt-2 text-3xl font-bold text-[var(--tf-pilot-navy)]">Recepción de RFPs</h1><p className="mt-3 max-w-3xl text-sm text-[var(--tf-pilot-muted)]">Consulta las solicitudes de propuesta y su estado de procesamiento.</p></header>{user && <RfpPageContent key={`${user.id}:${user.role}`} userId={user.id} isAdmin={user.role === "admin"} />}</PilotShell></AuthGuard>;
+  return <AuthGuard><PilotShell><header className="mb-6"><p className="text-xs font-semibold uppercase tracking-wider text-[var(--tf-pilot-accent)]">Commercial intake</p><h1 className="mt-2 text-3xl font-bold text-[var(--tf-pilot-navy)]">Recepción de RFPs</h1><p className="mt-3 max-w-3xl text-sm text-[var(--tf-pilot-muted)]">Consulta las solicitudes de propuesta y su estado de procesamiento.</p></header>{user && <RfpPageContent key={`${user.id}:${user.role}`} userId={user.id} isAdmin={user.role === "admin"} isManager={user.role === "manager"} />}</PilotShell></AuthGuard>;
 }

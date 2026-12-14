@@ -72,3 +72,13 @@ Thumbs.db
 
 # Ignore nested Docker context rules; service Dockerfiles remain explicit inputs.
 services/.dockerignore
+
+# RC1 private runtime exclusions
+**/*.env
+**/.env
+**/.env.*
+**/.trackflow-qa
+**/fullqa-auth.json
+**/fullqa-auth.json.*
+**/*.pem
+**/*.key
